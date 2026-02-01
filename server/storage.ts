@@ -22,6 +22,7 @@ export interface IStorage {
   getPost(id: string): Promise<Post | undefined>;
   createPost(post: InsertPost, authorId?: string): Promise<Post>;
   likePost(id: string): Promise<Post | undefined>;
+  incrementViews(id: string): Promise<Post | undefined>;
   deletePost(id: string): Promise<boolean>;
 
   getComments(postId: string): Promise<Comment[]>;
@@ -107,6 +108,17 @@ export class DatabaseStorage implements IStorage {
     const [updated] = await db
       .update(posts)
       .set({ likes: (post.likes || 0) + 1 })
+      .where(eq(posts.id, id))
+      .returning();
+    return updated;
+  }
+
+  async incrementViews(id: string): Promise<Post | undefined> {
+    const [post] = await db.select().from(posts).where(eq(posts.id, id));
+    if (!post) return undefined;
+    const [updated] = await db
+      .update(posts)
+      .set({ views: (post.views || 0) + 1 })
       .where(eq(posts.id, id))
       .returning();
     return updated;

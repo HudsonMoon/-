@@ -37,6 +37,8 @@ export const posts = pgTable("posts", {
   category: text("category").notNull(),
   authorId: varchar("author_id").references(() => users.id),
   likes: integer("likes").default(0),
+  views: integer("views").default(0),
+  attachments: jsonb("attachments").default([]),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -89,9 +91,18 @@ export const insertUserSchema = createInsertSchema(users).omit({
 export const insertPostSchema = createInsertSchema(posts).omit({
   id: true,
   likes: true,
+  views: true,
   createdAt: true,
   authorId: true,
 });
+
+// Attachment type for posts
+export interface PostAttachment {
+  name: string;
+  size: number;
+  contentType: string;
+  objectPath: string;
+}
 
 export const insertCommentSchema = createInsertSchema(comments).omit({
   id: true,

@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertPostSchema, insertEventSchema, insertAnnouncementSchema, insertEventRegistrationSchema } from "@shared/schema";
 import { isAuthenticated } from "./replit_integrations/auth";
+import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
 
 // Hardcoded admin credentials
 const ADMIN_USERNAME = "admin";
@@ -12,6 +13,9 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+  
+  // Register Object Storage routes for file uploads
+  registerObjectStorageRoutes(app);
   
   // Admin login with hardcoded credentials
   app.post("/api/admin/login", async (req, res) => {
