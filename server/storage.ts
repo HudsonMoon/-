@@ -277,7 +277,7 @@ export class DatabaseStorage implements IStorage {
 
   async hasUserLikedPost(postId: string, visitorId: string): Promise<boolean> {
     const [existing] = await db.select().from(postLikes)
-      .where(and(eq(postLikes.postId, postId), eq(postLikes.userId, visitorId)));
+      .where(and(eq(postLikes.postId, postId), eq(postLikes.visitorId, visitorId)));
     return !!existing;
   }
 
@@ -287,7 +287,7 @@ export class DatabaseStorage implements IStorage {
       return await this.getPost(postId);
     }
 
-    await db.insert(postLikes).values({ postId, userId: visitorId });
+    await db.insert(postLikes).values({ postId, visitorId });
 
     const [post] = await db.select().from(posts).where(eq(posts.id, postId));
     if (!post) return undefined;
@@ -305,7 +305,7 @@ export class DatabaseStorage implements IStorage {
       return await this.getPost(postId);
     }
 
-    await db.delete(postLikes).where(and(eq(postLikes.postId, postId), eq(postLikes.userId, visitorId)));
+    await db.delete(postLikes).where(and(eq(postLikes.postId, postId), eq(postLikes.visitorId, visitorId)));
 
     const [post] = await db.select().from(posts).where(eq(posts.id, postId));
     if (!post) return undefined;

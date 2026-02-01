@@ -80,14 +80,15 @@ export const announcements = pgTable("announcements", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Post likes - tracks which user liked which post (1 like per user per post)
+// Post likes - tracks which visitor liked which post (1 like per visitor per post)
+// userId can be a user ID or anonymous visitor ID, no foreign key to support anonymous likes
 export const postLikes = pgTable("post_likes", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   postId: varchar("post_id").references(() => posts.id).notNull(),
-  userId: varchar("user_id").references(() => users.id).notNull(),
+  visitorId: varchar("visitor_id").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => [
-  index("idx_post_likes_post_user").on(table.postId, table.userId),
+  index("idx_post_likes_post_visitor").on(table.postId, table.visitorId),
 ]);
 
 // Dismissed announcements - tracks which user dismissed which popup announcement
