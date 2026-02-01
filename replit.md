@@ -53,10 +53,12 @@ shared/
 - **users**: 사용자 정보 (email, firstName, lastName, profileImageUrl, isAdmin, organization, expertise, bio, points)
 - **sessions**: 세션 관리 (Replit Auth)
 - **posts**: 정책 제안 게시글 (제목, 내용, 카테고리, 좋아요, 조회수, 첨부파일)
+- **postLikes**: 좋아요 추적 (visitorId 기반, 1인 1회 제한)
 - **comments**: 댓글
 - **events**: 오프라인 행사 (제목, 설명, 날짜, 장소, 정원)
 - **eventRegistrations**: 행사 참가 신청
-- **announcements**: 공지사항 (관리자용)
+- **announcements**: 공지사항 (관리자용, isPopup 필드로 팝업 설정)
+- **dismissedAnnouncements**: 팝업 닫기 추적 (visitorId 기반)
 - **resources**: 자료실 (제목, 설명, 유형, 카테고리, 파일정보, 조회수, 다운로드수)
 
 ## API 엔드포인트
@@ -66,10 +68,14 @@ shared/
 - `GET /api/posts` - 게시글 목록
 - `GET /api/posts/:id` - 게시글 상세 (조회수 자동 증가)
 - `POST /api/posts` - 게시글 작성 (첨부파일 포함)
-- `POST /api/posts/:id/like` - 좋아요
+- `POST /api/posts/:id/like` - 좋아요 (visitorId 필요)
+- `POST /api/posts/:id/unlike` - 좋아요 취소 (visitorId 필요)
+- `GET /api/posts/:id/liked` - 좋아요 여부 확인 (visitorId 쿼리)
 - `GET /api/events` - 행사 목록
 - `POST /api/event-registrations` - 행사 참가 신청
 - `GET /api/announcements` - 공지사항 목록
+- `GET /api/announcements/popup` - 팝업 공지사항 목록 (visitorId로 필터링)
+- `POST /api/announcements/:id/dismiss` - 팝업 닫기 (visitorId 필요)
 - `GET /api/resources` - 자료실 목록 (활성 자료만)
 - `GET /api/resources/:id` - 자료 상세 (조회수 자동 증가)
 - `POST /api/resources/:id/download` - 다운로드 카운터 증가
@@ -115,6 +121,13 @@ shared/
 - 지원 형식: 문서, 이미지, PDF 등 다양한 형식
 
 ## 최근 변경사항 (2026-02-01)
+- **좋아요 토글 기능**: 1인 1회 제한, 같은 게시글 다시 클릭하면 좋아요 취소
+  - visitorId 기반으로 로그인/비로그인 사용자 모두 지원
+  - 좋아요 상태에 따른 아이콘 시각적 피드백 (색상 변경)
+- **팝업 공지사항**: 관리자가 설정한 팝업이 홈페이지에 표시
+  - 관리자 페이지에서 "홈페이지 팝업으로 표시" 옵션으로 설정
+  - 사용자가 닫으면 다시 표시되지 않음 (visitorId로 추적)
+  - 여러 팝업이 있으면 순서대로 하나씩 표시
 - **자료실 기능 추가**: 관리자가 문서/동영상/사진을 업로드하고 관리할 수 있는 자료실 기능
   - 최대 100MB 파일 업로드 지원
   - 유형별 필터링 (전체/문서/동영상/사진)
