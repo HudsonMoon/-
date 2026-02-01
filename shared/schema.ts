@@ -75,9 +75,30 @@ export const announcements = pgTable("announcements", {
   title: text("title").notNull(),
   content: text("content").notNull(),
   isActive: boolean("is_active").default(true),
+  isPopup: boolean("is_popup").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
+
+// Post likes - tracks which user liked which post (1 like per user per post)
+export const postLikes = pgTable("post_likes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  postId: varchar("post_id").references(() => posts.id).notNull(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_post_likes_post_user").on(table.postId, table.userId),
+]);
+
+// Dismissed announcements - tracks which user dismissed which popup announcement
+export const dismissedAnnouncements = pgTable("dismissed_announcements", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  announcementId: varchar("announcement_id").references(() => announcements.id).notNull(),
+  visitorId: varchar("visitor_id").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_dismissed_announcements").on(table.announcementId, table.visitorId),
+]);
 
 // Resources (자료실) - files, videos, photos uploaded by admin
 export const resources = pgTable("resources", {
@@ -170,3 +191,5 @@ export type InsertAnnouncement = z.infer<typeof insertAnnouncementSchema>;
 export type Announcement = typeof announcements.$inferSelect;
 export type InsertResource = z.infer<typeof insertResourceSchema>;
 export type Resource = typeof resources.$inferSelect;
+export type PostLike = typeof postLikes.$inferSelect;
+export type DismissedAnnouncement = typeof dismissedAnnouncements.$inferSelect;

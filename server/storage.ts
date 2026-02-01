@@ -6,10 +6,11 @@ import {
   type EventRegistration, type InsertEventRegistration,
   type Announcement, type InsertAnnouncement,
   type Resource, type InsertResource,
-  users, posts, comments, events, eventRegistrations, announcements, resources
+  type PostLike, type DismissedAnnouncement,
+  users, posts, comments, events, eventRegistrations, announcements, resources, postLikes, dismissedAnnouncements
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -52,6 +53,14 @@ export interface IStorage {
   deleteResource(id: string): Promise<boolean>;
   incrementResourceViews(id: string): Promise<Resource | undefined>;
   incrementResourceDownloads(id: string): Promise<Resource | undefined>;
+
+  hasUserLikedPost(postId: string, visitorId: string): Promise<boolean>;
+  likePostByUser(postId: string, visitorId: string): Promise<Post | undefined>;
+  unlikePostByUser(postId: string, visitorId: string): Promise<Post | undefined>;
+
+  getActivePopupAnnouncements(): Promise<Announcement[]>;
+  hasDismissedAnnouncement(announcementId: string, visitorId: string): Promise<boolean>;
+  dismissAnnouncement(announcementId: string, visitorId: string): Promise<DismissedAnnouncement>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -264,6 +273,67 @@ export class DatabaseStorage implements IStorage {
       .where(eq(resources.id, id))
       .returning();
     return updated;
+  }
+
+  async hasUserLikedPost(postId: string, visitorId: string): Promise<boolean> {
+    const [existing] = await db.select().from(postLikes)
+      .where(and(eq(postLikes.postId, postId), eq(postLikes.userId, visitorId)));
+    return !!existing;
+  }
+
+  async likePostByUser(postId: string, visitorId: string): Promise<Post | undefined> {
+    const hasLiked = await this.hasUserLikedPost(postId, visitorId);
+    if (hasLiked) {
+      return await this.getPost(postId);
+    }
+
+    await db.insert(postLikes).values({ postId, userId: visitorId });
+
+    const [post] = await db.select().from(posts).where(eq(posts.id, postId));
+    if (!post) return undefined;
+    const [updated] = await db
+      .update(posts)
+      .set({ likes: (post.likes || 0) + 1 })
+      .where(eq(posts.id, postId))
+      .returning();
+    return updated;
+  }
+
+  async unlikePostByUser(postId: string, visitorId: string): Promise<Post | undefined> {
+    const hasLiked = await this.hasUserLikedPost(postId, visitorId);
+    if (!hasLiked) {
+      return await this.getPost(postId);
+    }
+
+    await db.delete(postLikes).where(and(eq(postLikes.postId, postId), eq(postLikes.userId, visitorId)));
+
+    const [post] = await db.select().from(posts).where(eq(posts.id, postId));
+    if (!post) return undefined;
+    const [updated] = await db
+      .update(posts)
+      .set({ likes: Math.max((post.likes || 0) - 1, 0) })
+      .where(eq(posts.id, postId))
+      .returning();
+    return updated;
+  }
+
+  async getActivePopupAnnouncements(): Promise<Announcement[]> {
+    return await db.select().from(announcements)
+      .where(and(eq(announcements.isActive, true), eq(announcements.isPopup, true)))
+      .orderBy(desc(announcements.createdAt));
+  }
+
+  async hasDismissedAnnouncement(announcementId: string, visitorId: string): Promise<boolean> {
+    const [existing] = await db.select().from(dismissedAnnouncements)
+      .where(and(eq(dismissedAnnouncements.announcementId, announcementId), eq(dismissedAnnouncements.visitorId, visitorId)));
+    return !!existing;
+  }
+
+  async dismissAnnouncement(announcementId: string, visitorId: string): Promise<DismissedAnnouncement> {
+    const [dismissed] = await db.insert(dismissedAnnouncements)
+      .values({ announcementId, visitorId })
+      .returning();
+    return dismissed;
   }
 }
 

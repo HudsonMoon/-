@@ -132,13 +132,46 @@ export async function registerRoutes(
 
   app.post("/api/posts/:id/like", async (req, res) => {
     try {
-      const post = await storage.likePost(req.params.id);
+      const visitorId = req.body.visitorId || (req as any).user?.claims?.sub;
+      if (!visitorId) {
+        return res.status(400).json({ error: "Visitor ID required" });
+      }
+      const post = await storage.likePostByUser(req.params.id, visitorId);
       if (!post) {
         return res.status(404).json({ error: "Post not found" });
       }
       res.json(post);
     } catch (error) {
       res.status(500).json({ error: "Failed to like post" });
+    }
+  });
+
+  app.post("/api/posts/:id/unlike", async (req, res) => {
+    try {
+      const visitorId = req.body.visitorId || (req as any).user?.claims?.sub;
+      if (!visitorId) {
+        return res.status(400).json({ error: "Visitor ID required" });
+      }
+      const post = await storage.unlikePostByUser(req.params.id, visitorId);
+      if (!post) {
+        return res.status(404).json({ error: "Post not found" });
+      }
+      res.json(post);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to unlike post" });
+    }
+  });
+
+  app.get("/api/posts/:id/liked", async (req, res) => {
+    try {
+      const visitorId = req.query.visitorId as string;
+      if (!visitorId) {
+        return res.json({ liked: false });
+      }
+      const liked = await storage.hasUserLikedPost(req.params.id, visitorId);
+      res.json({ liked });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to check like status" });
     }
   });
 
@@ -189,6 +222,41 @@ export async function registerRoutes(
       res.json(announcements);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch announcements" });
+    }
+  });
+
+  app.get("/api/announcements/popup", async (req, res) => {
+    try {
+      const visitorId = req.query.visitorId as string;
+      const popupAnnouncements = await storage.getActivePopupAnnouncements();
+      
+      if (!visitorId) {
+        return res.json(popupAnnouncements);
+      }
+
+      const undismissed = [];
+      for (const announcement of popupAnnouncements) {
+        const hasDismissed = await storage.hasDismissedAnnouncement(announcement.id, visitorId);
+        if (!hasDismissed) {
+          undismissed.push(announcement);
+        }
+      }
+      res.json(undismissed);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch popup announcements" });
+    }
+  });
+
+  app.post("/api/announcements/:id/dismiss", async (req, res) => {
+    try {
+      const visitorId = req.body.visitorId;
+      if (!visitorId) {
+        return res.status(400).json({ error: "Visitor ID required" });
+      }
+      const dismissed = await storage.dismissAnnouncement(req.params.id, visitorId);
+      res.json(dismissed);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to dismiss announcement" });
     }
   });
 
