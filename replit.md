@@ -52,7 +52,7 @@ shared/
 ## 데이터 모델
 - **users**: 사용자 정보 (email, firstName, lastName, profileImageUrl, isAdmin, organization, expertise, bio, points)
 - **sessions**: 세션 관리 (Replit Auth)
-- **posts**: 정책 제안 게시글 (제목, 내용, 카테고리, 좋아요)
+- **posts**: 정책 제안 게시글 (제목, 내용, 카테고리, 좋아요, 조회수, 첨부파일)
 - **comments**: 댓글
 - **events**: 오프라인 행사 (제목, 설명, 날짜, 장소, 정원)
 - **eventRegistrations**: 행사 참가 신청
@@ -63,11 +63,16 @@ shared/
 ### 공개 API
 - `GET /api/users` - 사용자 목록
 - `GET /api/posts` - 게시글 목록
-- `POST /api/posts` - 게시글 작성
+- `GET /api/posts/:id` - 게시글 상세 (조회수 자동 증가)
+- `POST /api/posts` - 게시글 작성 (첨부파일 포함)
 - `POST /api/posts/:id/like` - 좋아요
 - `GET /api/events` - 행사 목록
 - `POST /api/event-registrations` - 행사 참가 신청
 - `GET /api/announcements` - 공지사항 목록
+
+### 파일 업로드 API
+- `POST /api/uploads/request-url` - 프리사인드 URL 요청
+- `GET /objects/uploads/:objectId` - 업로드된 파일 조회/다운로드
 
 ### 인증 API
 - `GET /api/auth/user` - 현재 로그인 사용자
@@ -95,7 +100,17 @@ shared/
 - `npm run dev` - 개발 서버 실행
 - `npm run db:push` - 데이터베이스 스키마 푸시
 
+## 파일 업로드 규칙
+- 최대 **10개** 파일 첨부 가능
+- 파일당 최대 **30MB** 크기 제한
+- 게시글 내용 최대 **5,000자** 제한
+- 지원 형식: 문서, 이미지, PDF 등 다양한 형식
+
 ## 최근 변경사항 (2026-02-01)
+- **파일 첨부 기능 추가**: 게시글에 최대 10개 파일 첨부 가능 (30MB/파일)
+- **조회수 기능 추가**: 게시글 상세 조회 시 자동 증가
+- **게시글 상세 페이지 추가**: 첨부파일 다운로드, 좋아요 기능
+- **내용 길이 제한**: 5,000자 제한 및 실시간 카운터 표시
 - Replit Auth 통합 완료
 - 관리자 페이지 추가 (행사/공지사항 관리)
 - 사용자 스키마 업데이트 (firstName, lastName, email, isAdmin)
