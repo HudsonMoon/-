@@ -57,6 +57,7 @@ shared/
 - **events**: 오프라인 행사 (제목, 설명, 날짜, 장소, 정원)
 - **eventRegistrations**: 행사 참가 신청
 - **announcements**: 공지사항 (관리자용)
+- **resources**: 자료실 (제목, 설명, 유형, 카테고리, 파일정보, 조회수, 다운로드수)
 
 ## API 엔드포인트
 
@@ -69,6 +70,9 @@ shared/
 - `GET /api/events` - 행사 목록
 - `POST /api/event-registrations` - 행사 참가 신청
 - `GET /api/announcements` - 공지사항 목록
+- `GET /api/resources` - 자료실 목록 (활성 자료만)
+- `GET /api/resources/:id` - 자료 상세 (조회수 자동 증가)
+- `POST /api/resources/:id/download` - 다운로드 카운터 증가
 
 ### 파일 업로드 API
 - `POST /api/uploads/request-url` - 프리사인드 URL 요청
@@ -88,6 +92,10 @@ shared/
 - `POST /api/admin/announcements` - 공지사항 생성
 - `PUT /api/admin/announcements/:id` - 공지사항 수정
 - `DELETE /api/admin/announcements/:id` - 공지사항 삭제
+- `GET /api/admin/resources` - 모든 자료 (비활성 포함)
+- `POST /api/admin/resources` - 자료 생성
+- `PUT /api/admin/resources/:id` - 자료 수정
+- `DELETE /api/admin/resources/:id` - 자료 삭제
 
 ## 인증 시스템
 - Replit Auth (OpenID Connect) 기반
@@ -107,12 +115,17 @@ shared/
 - 지원 형식: 문서, 이미지, PDF 등 다양한 형식
 
 ## 최근 변경사항 (2026-02-01)
+- **자료실 기능 추가**: 관리자가 문서/동영상/사진을 업로드하고 관리할 수 있는 자료실 기능
+  - 최대 100MB 파일 업로드 지원
+  - 유형별 필터링 (전체/문서/동영상/사진)
+  - 조회수/다운로드 카운터 자동 집계
+  - 활성/비활성 상태 관리
 - **파일 첨부 기능 추가**: 게시글에 최대 10개 파일 첨부 가능 (30MB/파일)
 - **조회수 기능 추가**: 게시글 상세 조회 시 자동 증가
 - **게시글 상세 페이지 추가**: 첨부파일 다운로드, 좋아요 기능
 - **내용 길이 제한**: 5,000자 제한 및 실시간 카운터 표시
 - Replit Auth 통합 완료
-- 관리자 페이지 추가 (행사/공지사항 관리)
+- 관리자 페이지 추가 (행사/공지사항/자료실 관리)
 - 사용자 스키마 업데이트 (firstName, lastName, email, isAdmin)
 - 공지사항 테이블 추가
 - 세션 테이블 추가
