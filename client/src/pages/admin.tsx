@@ -21,7 +21,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import { Calendar, Megaphone, Plus, Trash2, Edit, Users, AlertTriangle } from "lucide-react";
+import { Calendar, Megaphone, Plus, Trash2, Edit, Users, AlertTriangle, LogOut } from "lucide-react";
 import type { Event, Announcement } from "@shared/schema";
 
 export default function AdminPage() {
@@ -55,9 +55,20 @@ export default function AdminPage() {
         description: "관리자만 접근할 수 있습니다.",
         variant: "destructive",
       });
-      navigate("/");
+      navigate("/admin-login");
     }
   }, [authLoading, isAuthenticated, user, navigate, toast]);
+
+  const handleLogout = async () => {
+    try {
+      await apiRequest("POST", "/api/admin/logout");
+      await queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      toast({ title: "로그아웃되었습니다" });
+      navigate("/");
+    } catch (error) {
+      toast({ title: "로그아웃 실패", variant: "destructive" });
+    }
+  };
 
   const { data: events, isLoading: eventsLoading } = useQuery<Event[]>({
     queryKey: ["/api/events"],
@@ -231,6 +242,15 @@ export default function AdminPage() {
           <h1 className="text-2xl font-bold">관리자 페이지</h1>
           <p className="text-muted-foreground">행사 및 공지사항을 관리합니다</p>
         </div>
+        <Button 
+          variant="outline" 
+          onClick={handleLogout}
+          className="flex items-center gap-2"
+          data-testid="button-admin-logout"
+        >
+          <LogOut className="w-4 h-4" />
+          로그아웃
+        </Button>
       </div>
 
       <Tabs defaultValue="events" className="space-y-4">

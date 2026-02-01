@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Home, MessageSquare, Calendar, Lightbulb, Users, User, LogIn, LogOut, Settings } from "lucide-react";
+import { Home, MessageSquare, Calendar, Lightbulb, Users, User, LogIn, LogOut, Settings, Shield } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -104,12 +104,19 @@ export function TopNavigation() {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Button asChild data-testid="button-login">
-              <a href="/api/login" className="flex items-center gap-2">
-                <LogIn className="w-4 h-4" />
-                <span className="hidden sm:inline">로그인</span>
-              </a>
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="icon" asChild data-testid="button-admin-login-nav">
+                <Link href="/admin-login">
+                  <Shield className="w-4 h-4" />
+                </Link>
+              </Button>
+              <Button asChild data-testid="button-login">
+                <a href="/api/login" className="flex items-center gap-2">
+                  <LogIn className="w-4 h-4" />
+                  <span className="hidden sm:inline">로그인</span>
+                </a>
+              </Button>
+            </div>
           )}
         </div>
       </div>

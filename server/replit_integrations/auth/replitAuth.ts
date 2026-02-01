@@ -130,10 +130,21 @@ export async function setupAuth(app: Express) {
   });
 }
 
-export const isAuthenticated: RequestHandler = async (req, res, next) => {
+export const isAuthenticated: RequestHandler = async (req: any, res, next) => {
+  // Check for session-based admin login first
+  if (req.session?.userId && req.session?.isAdmin) {
+    // Set user claims for admin routes compatibility
+    req.user = {
+      claims: {
+        sub: req.session.userId,
+      }
+    };
+    return next();
+  }
+
   const user = req.user as any;
 
-  if (!req.isAuthenticated() || !user.expires_at) {
+  if (!req.isAuthenticated() || !user?.expires_at) {
     return res.status(401).json({ message: "Unauthorized" });
   }
 

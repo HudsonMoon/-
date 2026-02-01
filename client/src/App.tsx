@@ -12,6 +12,7 @@ import InsightPage from "@/pages/insight";
 import MembersPage from "@/pages/members";
 import ProfilePage from "@/pages/profile";
 import AdminPage from "@/pages/admin";
+import AdminLoginPage from "@/pages/admin-login";
 
 function Router() {
   return (
@@ -24,6 +25,7 @@ function Router() {
       <Route path="/insight" component={InsightPage} />
       <Route path="/members" component={MembersPage} />
       <Route path="/profile" component={ProfilePage} />
+      <Route path="/admin-login" component={AdminLoginPage} />
       <Route path="/admin" component={AdminPage} />
       <Route component={NotFound} />
     </Switch>

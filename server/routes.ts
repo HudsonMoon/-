@@ -4,11 +4,72 @@ import { storage } from "./storage";
 import { insertPostSchema, insertEventSchema, insertAnnouncementSchema, insertEventRegistrationSchema } from "@shared/schema";
 import { isAuthenticated } from "./replit_integrations/auth";
 
+// Hardcoded admin credentials
+const ADMIN_USERNAME = "admin";
+const ADMIN_PASSWORD = "moon0111";
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
   
+  // Admin login with hardcoded credentials
+  app.post("/api/admin/login", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      
+      if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+        // Find or create admin user
+        let adminUser = await storage.getUserByEmail("admin@jeonbuk-forum.kr");
+        
+        if (!adminUser) {
+          // Create admin user if not exists
+          adminUser = await storage.createUser({
+            id: "admin-user-id",
+            email: "admin@jeonbuk-forum.kr",
+            firstName: "관리자",
+            lastName: "",
+            profileImageUrl: null,
+            isAdmin: true,
+            organization: "전북 미래혁신 포럼",
+            expertise: "시스템 관리",
+            bio: "포럼 관리자입니다.",
+            points: 0,
+          });
+        }
+        
+        // Set session
+        (req.session as any).userId = adminUser.id;
+        (req.session as any).isAdmin = true;
+        (req.session as any).user = {
+          claims: {
+            sub: adminUser.id,
+            email: adminUser.email,
+            first_name: adminUser.firstName,
+            last_name: adminUser.lastName,
+          }
+        };
+        
+        res.json({ success: true, user: adminUser });
+      } else {
+        res.status(401).json({ message: "아이디 또는 비밀번호가 올바르지 않습니다." });
+      }
+    } catch (error) {
+      console.error("Admin login error:", error);
+      res.status(500).json({ message: "로그인 처리 중 오류가 발생했습니다." });
+    }
+  });
+
+  // Admin logout
+  app.post("/api/admin/logout", (req, res) => {
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(500).json({ message: "로그아웃 실패" });
+      }
+      res.json({ success: true });
+    });
+  });
+
   // Public routes
   app.get("/api/users", async (req, res) => {
     try {
