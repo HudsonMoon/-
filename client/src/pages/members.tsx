@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { 
   Search, 
   Users,
@@ -12,6 +12,18 @@ import {
   Building2
 } from "lucide-react";
 import type { User } from "@shared/schema";
+
+function getFullName(user: User): string {
+  if (user.lastName && user.firstName) {
+    return `${user.lastName}${user.firstName}`;
+  }
+  return user.firstName || user.lastName || user.email || "사용자";
+}
+
+function getInitials(user: User): string {
+  const name = getFullName(user);
+  return name.slice(0, 2).toUpperCase();
+}
 
 export default function MembersPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -22,23 +34,15 @@ export default function MembersPage() {
 
   const filteredMembers = members?.filter(member => {
     const query = searchQuery.toLowerCase();
+    const fullName = getFullName(member).toLowerCase();
     return (
-      member.name?.toLowerCase().includes(query) ||
+      fullName.includes(query) ||
       member.organization?.toLowerCase().includes(query) ||
       member.expertise?.toLowerCase().includes(query)
     );
   });
 
-  const getInitials = (name: string) => {
-    return name
-      .split(" ")
-      .map(n => n[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2);
-  };
-
-  const getAvatarColor = (name: string) => {
+  const getAvatarColor = (user: User) => {
     const colors = [
       "bg-blue-500",
       "bg-green-500",
@@ -49,6 +53,7 @@ export default function MembersPage() {
       "bg-indigo-500",
       "bg-rose-500",
     ];
+    const name = getFullName(user);
     const index = name.charCodeAt(0) % colors.length;
     return colors[index];
   };
@@ -90,49 +95,55 @@ export default function MembersPage() {
         </div>
       ) : filteredMembers && filteredMembers.length > 0 ? (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredMembers.map((member) => (
-            <Card key={member.id} className="hover-elevate" data-testid={`member-card-${member.id}`}>
-              <CardContent className="p-4">
-                <div className="flex items-start gap-4">
-                  <Avatar className={`w-14 h-14 ${getAvatarColor(member.name)}`}>
-                    <AvatarFallback className="text-white font-semibold">
-                      {getInitials(member.name)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-semibold truncate">{member.name}</h3>
-                      {member.points && member.points > 100 && (
-                        <Award className="w-4 h-4 text-amber-500 flex-shrink-0" />
+          {filteredMembers.map((member) => {
+            const fullName = getFullName(member);
+            return (
+              <Card key={member.id} className="hover-elevate" data-testid={`member-card-${member.id}`}>
+                <CardContent className="p-4">
+                  <div className="flex items-start gap-4">
+                    <Avatar className={`w-14 h-14 ${!member.profileImageUrl ? getAvatarColor(member) : ''}`}>
+                      {member.profileImageUrl && (
+                        <AvatarImage src={member.profileImageUrl} alt={fullName} />
+                      )}
+                      <AvatarFallback className="text-white font-semibold">
+                        {getInitials(member)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <h3 className="font-semibold truncate">{fullName}</h3>
+                        {member.points && member.points > 100 && (
+                          <Award className="w-4 h-4 text-amber-500 flex-shrink-0" />
+                        )}
+                      </div>
+                      {member.organization && (
+                        <p className="text-sm text-muted-foreground flex items-center gap-1 mb-2">
+                          <Building2 className="w-3 h-3" />
+                          {member.organization}
+                        </p>
+                      )}
+                      {member.expertise && (
+                        <Badge variant="secondary" className="text-xs">
+                          {member.expertise}
+                        </Badge>
+                      )}
+                      {member.bio && (
+                        <p className="text-xs text-muted-foreground mt-2 line-clamp-2">
+                          {member.bio}
+                        </p>
                       )}
                     </div>
-                    {member.organization && (
-                      <p className="text-sm text-muted-foreground flex items-center gap-1 mb-2">
-                        <Building2 className="w-3 h-3" />
-                        {member.organization}
-                      </p>
-                    )}
-                    {member.expertise && (
-                      <Badge variant="secondary" className="text-xs">
-                        {member.expertise}
-                      </Badge>
-                    )}
-                    {member.bio && (
-                      <p className="text-xs text-muted-foreground mt-2 line-clamp-2">
-                        {member.bio}
-                      </p>
-                    )}
                   </div>
-                </div>
-                {member.points !== undefined && member.points > 0 && (
-                  <div className="mt-3 pt-3 border-t flex items-center justify-between text-xs text-muted-foreground">
-                    <span>기여 포인트</span>
-                    <span className="font-semibold text-primary">{member.points}P</span>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          ))}
+                  {member.points !== undefined && member.points !== null && member.points > 0 && (
+                    <div className="mt-3 pt-3 border-t flex items-center justify-between text-xs text-muted-foreground">
+                      <span>기여 포인트</span>
+                      <span className="font-semibold text-primary">{member.points}P</span>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       ) : (
         <Card>

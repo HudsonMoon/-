@@ -1,24 +1,26 @@
 import { 
-  type User, type InsertUser,
+  type User, type UpsertUser,
   type Post, type InsertPost,
   type Comment, type InsertComment,
   type Event, type InsertEvent,
   type EventRegistration, type InsertEventRegistration,
-  users, posts, comments, events, eventRegistrations
+  type Announcement, type InsertAnnouncement,
+  users, posts, comments, events, eventRegistrations, announcements
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  upsertUser(user: UpsertUser): Promise<User>;
   getUsers(): Promise<User[]>;
+  setUserAdmin(id: string, isAdmin: boolean): Promise<User | undefined>;
 
   getPosts(): Promise<Post[]>;
   getPost(id: string): Promise<Post | undefined>;
-  createPost(post: InsertPost): Promise<Post>;
+  createPost(post: InsertPost, authorId?: string): Promise<Post>;
   likePost(id: string): Promise<Post | undefined>;
+  deletePost(id: string): Promise<boolean>;
 
   getComments(postId: string): Promise<Comment[]>;
   createComment(comment: InsertComment): Promise<Comment>;
@@ -26,9 +28,17 @@ export interface IStorage {
   getEvents(): Promise<Event[]>;
   getEvent(id: string): Promise<Event | undefined>;
   createEvent(event: InsertEvent): Promise<Event>;
+  updateEvent(id: string, event: Partial<InsertEvent>): Promise<Event | undefined>;
+  deleteEvent(id: string): Promise<boolean>;
 
-  getEventRegistrations(userId: string): Promise<EventRegistration[]>;
-  createEventRegistration(registration: InsertEventRegistration): Promise<EventRegistration>;
+  getEventRegistrations(eventId: string): Promise<EventRegistration[]>;
+  createEventRegistration(registration: InsertEventRegistration, userId?: string): Promise<EventRegistration>;
+
+  getAnnouncements(): Promise<Announcement[]>;
+  getActiveAnnouncements(): Promise<Announcement[]>;
+  createAnnouncement(announcement: InsertAnnouncement): Promise<Announcement>;
+  updateAnnouncement(id: string, announcement: Partial<InsertAnnouncement>): Promise<Announcement | undefined>;
+  deleteAnnouncement(id: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -37,18 +47,32 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.username, username));
-    return user;
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const [user] = await db.insert(users).values(insertUser).returning();
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
     return user;
   }
 
   async getUsers(): Promise<User[]> {
     return await db.select().from(users).orderBy(desc(users.points));
+  }
+
+  async setUserAdmin(id: string, isAdmin: boolean): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set({ isAdmin, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+    return user;
   }
 
   async getPosts(): Promise<Post[]> {
@@ -60,8 +84,8 @@ export class DatabaseStorage implements IStorage {
     return post;
   }
 
-  async createPost(insertPost: InsertPost): Promise<Post> {
-    const [post] = await db.insert(posts).values(insertPost).returning();
+  async createPost(insertPost: InsertPost, authorId?: string): Promise<Post> {
+    const [post] = await db.insert(posts).values({ ...insertPost, authorId }).returning();
     return post;
   }
 
@@ -74,6 +98,11 @@ export class DatabaseStorage implements IStorage {
       .where(eq(posts.id, id))
       .returning();
     return updated;
+  }
+
+  async deletePost(id: string): Promise<boolean> {
+    const result = await db.delete(posts).where(eq(posts.id, id));
+    return true;
   }
 
   async getComments(postId: string): Promise<Comment[]> {
@@ -99,13 +128,54 @@ export class DatabaseStorage implements IStorage {
     return event;
   }
 
-  async getEventRegistrations(userId: string): Promise<EventRegistration[]> {
-    return await db.select().from(eventRegistrations).where(eq(eventRegistrations.userId, userId));
+  async updateEvent(id: string, updateData: Partial<InsertEvent>): Promise<Event | undefined> {
+    const [event] = await db
+      .update(events)
+      .set(updateData)
+      .where(eq(events.id, id))
+      .returning();
+    return event;
   }
 
-  async createEventRegistration(insertRegistration: InsertEventRegistration): Promise<EventRegistration> {
-    const [registration] = await db.insert(eventRegistrations).values(insertRegistration).returning();
+  async deleteEvent(id: string): Promise<boolean> {
+    await db.delete(events).where(eq(events.id, id));
+    return true;
+  }
+
+  async getEventRegistrations(eventId: string): Promise<EventRegistration[]> {
+    return await db.select().from(eventRegistrations).where(eq(eventRegistrations.eventId, eventId));
+  }
+
+  async createEventRegistration(insertRegistration: InsertEventRegistration, userId?: string): Promise<EventRegistration> {
+    const [registration] = await db.insert(eventRegistrations).values({ ...insertRegistration, userId }).returning();
     return registration;
+  }
+
+  async getAnnouncements(): Promise<Announcement[]> {
+    return await db.select().from(announcements).orderBy(desc(announcements.createdAt));
+  }
+
+  async getActiveAnnouncements(): Promise<Announcement[]> {
+    return await db.select().from(announcements).where(eq(announcements.isActive, true)).orderBy(desc(announcements.createdAt));
+  }
+
+  async createAnnouncement(insertAnnouncement: InsertAnnouncement): Promise<Announcement> {
+    const [announcement] = await db.insert(announcements).values(insertAnnouncement).returning();
+    return announcement;
+  }
+
+  async updateAnnouncement(id: string, updateData: Partial<InsertAnnouncement>): Promise<Announcement | undefined> {
+    const [announcement] = await db
+      .update(announcements)
+      .set({ ...updateData, updatedAt: new Date() })
+      .where(eq(announcements.id, id))
+      .returning();
+    return announcement;
+  }
+
+  async deleteAnnouncement(id: string): Promise<boolean> {
+    await db.delete(announcements).where(eq(announcements.id, id));
+    return true;
   }
 }
 

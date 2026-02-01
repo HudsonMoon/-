@@ -1,6 +1,17 @@
 import { Link, useLocation } from "wouter";
-import { Home, MessageSquare, Calendar, Lightbulb, Users, User } from "lucide-react";
+import { Home, MessageSquare, Calendar, Lightbulb, Users, User, LogIn, LogOut, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useAuth } from "@/hooks/use-auth";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const navItems = [
   { path: "/", label: "홈", icon: Home },
@@ -12,6 +23,7 @@ const navItems = [
 
 export function TopNavigation() {
   const [location] = useLocation();
+  const { user, isLoading, isAuthenticated } = useAuth();
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -21,8 +33,8 @@ export function TopNavigation() {
             <span className="text-lg font-bold text-primary-foreground">JB</span>
           </div>
           <div className="hidden sm:block">
-            <h1 className="text-lg font-bold leading-tight">전북 미래 연결</h1>
-            <p className="text-xs text-muted-foreground">Jeonbuk Future Link</p>
+            <h1 className="text-lg font-bold leading-tight">전북 미래혁신 포럼</h1>
+            <p className="text-xs text-muted-foreground">Jeonbuk Future Innovation Forum</p>
           </div>
         </Link>
 
@@ -45,14 +57,61 @@ export function TopNavigation() {
           ))}
         </nav>
 
-        <Link
-          href="/profile"
-          className="flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors hover-elevate"
-          data-testid="nav-link-profile"
-        >
-          <User className="w-5 h-5" />
-          <span className="hidden sm:inline">마이페이지</span>
-        </Link>
+        <div className="flex items-center gap-2">
+          {isLoading ? (
+            <Skeleton className="w-10 h-10 rounded-full" />
+          ) : isAuthenticated && user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="relative h-10 w-10 rounded-full" data-testid="button-user-menu">
+                  <Avatar className="h-10 w-10">
+                    <AvatarImage src={user.profileImageUrl || undefined} alt={user.firstName || "User"} />
+                    <AvatarFallback>
+                      {user.firstName?.[0] || user.email?.[0]?.toUpperCase() || "U"}
+                    </AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-56" align="end" forceMount>
+                <div className="flex flex-col space-y-1 p-2">
+                  <p className="text-sm font-medium">
+                    {user.firstName} {user.lastName}
+                  </p>
+                  <p className="text-xs text-muted-foreground">{user.email}</p>
+                </div>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/profile" className="flex items-center cursor-pointer" data-testid="menu-profile">
+                    <User className="mr-2 h-4 w-4" />
+                    마이페이지
+                  </Link>
+                </DropdownMenuItem>
+                {user.isAdmin && (
+                  <DropdownMenuItem asChild>
+                    <Link href="/admin" className="flex items-center cursor-pointer" data-testid="menu-admin">
+                      <Settings className="mr-2 h-4 w-4" />
+                      관리자
+                    </Link>
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <a href="/api/logout" className="flex items-center cursor-pointer text-destructive" data-testid="button-logout">
+                    <LogOut className="mr-2 h-4 w-4" />
+                    로그아웃
+                  </a>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Button asChild data-testid="button-login">
+              <a href="/api/login" className="flex items-center gap-2">
+                <LogIn className="w-4 h-4" />
+                <span className="hidden sm:inline">로그인</span>
+              </a>
+            </Button>
+          )}
+        </div>
       </div>
     </header>
   );

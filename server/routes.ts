@@ -1,13 +1,15 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertPostSchema, insertCommentSchema, insertEventRegistrationSchema } from "@shared/schema";
+import { insertPostSchema, insertEventSchema, insertAnnouncementSchema, insertEventRegistrationSchema } from "@shared/schema";
+import { isAuthenticated } from "./replit_integrations/auth";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
   
+  // Public routes
   app.get("/api/users", async (req, res) => {
     try {
       const users = await storage.getUsers();
@@ -53,7 +55,8 @@ export async function registerRoutes(
   app.post("/api/posts", async (req, res) => {
     try {
       const validatedData = insertPostSchema.parse(req.body);
-      const post = await storage.createPost(validatedData);
+      const authorId = (req as any).user?.claims?.sub;
+      const post = await storage.createPost(validatedData, authorId);
       res.status(201).json(post);
     } catch (error) {
       res.status(400).json({ error: "Invalid post data" });
@@ -81,19 +84,6 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/posts/:id/comments", async (req, res) => {
-    try {
-      const validatedData = insertCommentSchema.parse({
-        ...req.body,
-        postId: req.params.id,
-      });
-      const comment = await storage.createComment(validatedData);
-      res.status(201).json(comment);
-    } catch (error) {
-      res.status(400).json({ error: "Invalid comment data" });
-    }
-  });
-
   app.get("/api/events", async (req, res) => {
     try {
       const events = await storage.getEvents();
@@ -118,10 +108,135 @@ export async function registerRoutes(
   app.post("/api/event-registrations", async (req, res) => {
     try {
       const validatedData = insertEventRegistrationSchema.parse(req.body);
-      const registration = await storage.createEventRegistration(validatedData);
+      const userId = (req as any).user?.claims?.sub;
+      const registration = await storage.createEventRegistration(validatedData, userId);
       res.status(201).json(registration);
     } catch (error) {
       res.status(400).json({ error: "Invalid registration data" });
+    }
+  });
+
+  app.get("/api/announcements", async (req, res) => {
+    try {
+      const announcements = await storage.getActiveAnnouncements();
+      res.json(announcements);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch announcements" });
+    }
+  });
+
+  // Admin routes - require authentication and admin status
+  const isAdmin = async (req: any, res: any, next: any) => {
+    try {
+      const userId = req.user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      const user = await storage.getUser(userId);
+      if (!user?.isAdmin) {
+        return res.status(403).json({ error: "Forbidden: Admin access required" });
+      }
+      next();
+    } catch (error) {
+      res.status(500).json({ error: "Failed to verify admin status" });
+    }
+  };
+
+  // Admin: Create event
+  app.post("/api/admin/events", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const validatedData = insertEventSchema.parse(req.body);
+      const event = await storage.createEvent(validatedData);
+      res.status(201).json(event);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid event data" });
+    }
+  });
+
+  // Admin: Update event
+  app.put("/api/admin/events/:id", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const event = await storage.updateEvent(req.params.id as string, req.body);
+      if (!event) {
+        return res.status(404).json({ error: "Event not found" });
+      }
+      res.json(event);
+    } catch (error) {
+      res.status(400).json({ error: "Failed to update event" });
+    }
+  });
+
+  // Admin: Delete event
+  app.delete("/api/admin/events/:id", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      await storage.deleteEvent(req.params.id as string);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete event" });
+    }
+  });
+
+  // Admin: Get all announcements
+  app.get("/api/admin/announcements", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const announcements = await storage.getAnnouncements();
+      res.json(announcements);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch announcements" });
+    }
+  });
+
+  // Admin: Create announcement
+  app.post("/api/admin/announcements", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const validatedData = insertAnnouncementSchema.parse(req.body);
+      const announcement = await storage.createAnnouncement(validatedData);
+      res.status(201).json(announcement);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid announcement data" });
+    }
+  });
+
+  // Admin: Update announcement
+  app.put("/api/admin/announcements/:id", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const announcement = await storage.updateAnnouncement(req.params.id as string, req.body);
+      if (!announcement) {
+        return res.status(404).json({ error: "Announcement not found" });
+      }
+      res.json(announcement);
+    } catch (error) {
+      res.status(400).json({ error: "Failed to update announcement" });
+    }
+  });
+
+  // Admin: Delete announcement
+  app.delete("/api/admin/announcements/:id", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      await storage.deleteAnnouncement(req.params.id as string);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete announcement" });
+    }
+  });
+
+  // Admin: Delete post
+  app.delete("/api/admin/posts/:id", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      await storage.deletePost(req.params.id as string);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete post" });
+    }
+  });
+
+  // Admin: Get event registrations
+  app.get("/api/admin/events/:id/registrations", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const registrations = await storage.getEventRegistrations(req.params.id as string);
+      res.json(registrations);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch registrations" });
     }
   });
 

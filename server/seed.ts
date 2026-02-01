@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { users, posts, events } from "@shared/schema";
+import { users, posts, events, announcements } from "@shared/schema";
 import { sql } from "drizzle-orm";
 
 export async function seedDatabase() {
@@ -14,49 +14,54 @@ export async function seedDatabase() {
 
     const seedUsers = await db.insert(users).values([
       {
-        username: "moonhd",
-        password: "password123",
-        name: "문형대",
+        email: "moonhd@jbforum.kr",
+        firstName: "형대",
+        lastName: "문",
         organization: "전북미래혁신정책포럼",
         expertise: "피지컬 AI / 협업지능",
         bio: "이기종 협업지능 기술 전문가, 포럼 설립 주도",
         points: 350,
+        isAdmin: true,
       },
       {
-        username: "kimjs",
-        password: "password123",
-        name: "김정수",
+        email: "kimjs@jbnu.ac.kr",
+        firstName: "정수",
+        lastName: "김",
         organization: "전북대학교",
         expertise: "반도체 공정",
         bio: "반도체 클러스터 연구 및 기술 자문",
         points: 280,
+        isAdmin: false,
       },
       {
-        username: "leems",
-        password: "password123",
-        name: "이민수",
+        email: "leems@kepco.co.kr",
+        firstName: "민수",
+        lastName: "이",
         organization: "한국전력공사",
         expertise: "재생에너지",
         bio: "새만금 재생에너지 그리드 전문가",
         points: 220,
+        isAdmin: false,
       },
       {
-        username: "parkjy",
-        password: "password123",
-        name: "박지영",
+        email: "parkjy@jeonbuk.go.kr",
+        firstName: "지영",
+        lastName: "박",
         organization: "전북도청",
         expertise: "지역경제 정책",
         bio: "지역 경제 활성화 및 투자 유치 담당",
         points: 180,
+        isAdmin: false,
       },
       {
-        username: "choyh",
-        password: "password123",
-        name: "최영희",
+        email: "choyh@kaist.ac.kr",
+        firstName: "영희",
+        lastName: "최",
         organization: "KAIST",
         expertise: "로봇공학",
         bio: "자율주행 로봇 및 HRC 시스템 연구",
         points: 150,
+        isAdmin: false,
       },
     ]).returning();
 
@@ -142,6 +147,19 @@ export async function seedDatabase() {
         date: pastDate1,
         location: "전주 시청 대강당",
         capacity: 200,
+      },
+    ]);
+
+    await db.insert(announcements).values([
+      {
+        title: "전북 미래혁신 포럼 플랫폼 오픈",
+        content: "전북특별자치도 정책 참여 플랫폼이 정식 오픈되었습니다. 도민 여러분의 많은 참여 부탁드립니다.",
+        isActive: true,
+      },
+      {
+        title: "2월 정기 토론회 일정 안내",
+        content: "2026년 2월 15일(토) 오후 2시, 전북도청 대회의실에서 전북 피지컬 AI 실증단지 조성 토론회가 개최됩니다.",
+        isActive: true,
       },
     ]);
 

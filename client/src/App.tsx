@@ -11,6 +11,7 @@ import EventsPage from "@/pages/events";
 import InsightPage from "@/pages/insight";
 import MembersPage from "@/pages/members";
 import ProfilePage from "@/pages/profile";
+import AdminPage from "@/pages/admin";
 
 function Router() {
   return (
@@ -23,6 +24,7 @@ function Router() {
       <Route path="/insight" component={InsightPage} />
       <Route path="/members" component={MembersPage} />
       <Route path="/profile" component={ProfilePage} />
+      <Route path="/admin" component={AdminPage} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -1,0 +1,560 @@
+import { useState, useEffect } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { Calendar, Megaphone, Plus, Trash2, Edit, Users, AlertTriangle } from "lucide-react";
+import type { Event, Announcement } from "@shared/schema";
+
+export default function AdminPage() {
+  const [, navigate] = useLocation();
+  const { user, isLoading: authLoading, isAuthenticated } = useAuth();
+  const { toast } = useToast();
+
+  const [eventDialogOpen, setEventDialogOpen] = useState(false);
+  const [announcementDialogOpen, setAnnouncementDialogOpen] = useState(false);
+  const [editingEvent, setEditingEvent] = useState<Event | null>(null);
+  const [editingAnnouncement, setEditingAnnouncement] = useState<Announcement | null>(null);
+
+  const [eventForm, setEventForm] = useState({
+    title: "",
+    description: "",
+    date: "",
+    location: "",
+    capacity: 100,
+  });
+
+  const [announcementForm, setAnnouncementForm] = useState({
+    title: "",
+    content: "",
+    isActive: true,
+  });
+
+  useEffect(() => {
+    if (!authLoading && (!isAuthenticated || !user?.isAdmin)) {
+      toast({
+        title: "접근 권한 없음",
+        description: "관리자만 접근할 수 있습니다.",
+        variant: "destructive",
+      });
+      navigate("/");
+    }
+  }, [authLoading, isAuthenticated, user, navigate, toast]);
+
+  const { data: events, isLoading: eventsLoading } = useQuery<Event[]>({
+    queryKey: ["/api/events"],
+    enabled: !!user?.isAdmin,
+  });
+
+  const { data: announcements, isLoading: announcementsLoading } = useQuery<Announcement[]>({
+    queryKey: ["/api/admin/announcements"],
+    queryFn: async () => {
+      const res = await fetch("/api/admin/announcements", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch announcements");
+      return res.json();
+    },
+    enabled: !!user?.isAdmin,
+  });
+
+  const createEventMutation = useMutation({
+    mutationFn: async (data: typeof eventForm) => {
+      return apiRequest("POST", "/api/admin/events", {
+        ...data,
+        date: new Date(data.date).toISOString(),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/events"] });
+      setEventDialogOpen(false);
+      resetEventForm();
+      toast({ title: "행사가 등록되었습니다" });
+    },
+    onError: () => {
+      toast({ title: "행사 등록 실패", variant: "destructive" });
+    },
+  });
+
+  const updateEventMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: typeof eventForm }) => {
+      return apiRequest("PUT", `/api/admin/events/${id}`, {
+        ...data,
+        date: new Date(data.date).toISOString(),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/events"] });
+      setEventDialogOpen(false);
+      setEditingEvent(null);
+      resetEventForm();
+      toast({ title: "행사가 수정되었습니다" });
+    },
+    onError: () => {
+      toast({ title: "행사 수정 실패", variant: "destructive" });
+    },
+  });
+
+  const deleteEventMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return apiRequest("DELETE", `/api/admin/events/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/events"] });
+      toast({ title: "행사가 삭제되었습니다" });
+    },
+    onError: () => {
+      toast({ title: "행사 삭제 실패", variant: "destructive" });
+    },
+  });
+
+  const createAnnouncementMutation = useMutation({
+    mutationFn: async (data: typeof announcementForm) => {
+      return apiRequest("POST", "/api/admin/announcements", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/announcements"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/announcements"] });
+      setAnnouncementDialogOpen(false);
+      resetAnnouncementForm();
+      toast({ title: "공지사항이 등록되었습니다" });
+    },
+    onError: () => {
+      toast({ title: "공지사항 등록 실패", variant: "destructive" });
+    },
+  });
+
+  const updateAnnouncementMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: typeof announcementForm }) => {
+      return apiRequest("PUT", `/api/admin/announcements/${id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/announcements"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/announcements"] });
+      setAnnouncementDialogOpen(false);
+      setEditingAnnouncement(null);
+      resetAnnouncementForm();
+      toast({ title: "공지사항이 수정되었습니다" });
+    },
+    onError: () => {
+      toast({ title: "공지사항 수정 실패", variant: "destructive" });
+    },
+  });
+
+  const deleteAnnouncementMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return apiRequest("DELETE", `/api/admin/announcements/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/announcements"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/announcements"] });
+      toast({ title: "공지사항이 삭제되었습니다" });
+    },
+    onError: () => {
+      toast({ title: "공지사항 삭제 실패", variant: "destructive" });
+    },
+  });
+
+  const resetEventForm = () => {
+    setEventForm({
+      title: "",
+      description: "",
+      date: "",
+      location: "",
+      capacity: 100,
+    });
+  };
+
+  const resetAnnouncementForm = () => {
+    setAnnouncementForm({
+      title: "",
+      content: "",
+      isActive: true,
+    });
+  };
+
+  const openEditEvent = (event: Event) => {
+    setEditingEvent(event);
+    setEventForm({
+      title: event.title,
+      description: event.description,
+      date: new Date(event.date).toISOString().slice(0, 16),
+      location: event.location,
+      capacity: event.capacity || 100,
+    });
+    setEventDialogOpen(true);
+  };
+
+  const openEditAnnouncement = (announcement: Announcement) => {
+    setEditingAnnouncement(announcement);
+    setAnnouncementForm({
+      title: announcement.title,
+      content: announcement.content,
+      isActive: announcement.isActive ?? true,
+    });
+    setAnnouncementDialogOpen(true);
+  };
+
+  if (authLoading) {
+    return (
+      <div className="space-y-6 pb-20 md:pb-8">
+        <Skeleton className="h-10 w-48" />
+        <Skeleton className="h-64 w-full" />
+      </div>
+    );
+  }
+
+  if (!user?.isAdmin) {
+    return null;
+  }
+
+  return (
+    <div className="space-y-6 pb-20 md:pb-8">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">관리자 페이지</h1>
+          <p className="text-muted-foreground">행사 및 공지사항을 관리합니다</p>
+        </div>
+      </div>
+
+      <Tabs defaultValue="events" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="events" className="flex items-center gap-2" data-testid="tab-events">
+            <Calendar className="w-4 h-4" />
+            행사 관리
+          </TabsTrigger>
+          <TabsTrigger value="announcements" className="flex items-center gap-2" data-testid="tab-announcements">
+            <Megaphone className="w-4 h-4" />
+            공지사항
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="events" className="space-y-4">
+          <div className="flex justify-end">
+            <Dialog open={eventDialogOpen} onOpenChange={(open) => {
+              setEventDialogOpen(open);
+              if (!open) {
+                setEditingEvent(null);
+                resetEventForm();
+              }
+            }}>
+              <DialogTrigger asChild>
+                <Button data-testid="button-new-event">
+                  <Plus className="w-4 h-4 mr-2" />
+                  새 행사 등록
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[500px]">
+                <DialogHeader>
+                  <DialogTitle>{editingEvent ? "행사 수정" : "새 행사 등록"}</DialogTitle>
+                  <DialogDescription>
+                    행사 정보를 입력해주세요
+                  </DialogDescription>
+                </DialogHeader>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (editingEvent) {
+                      updateEventMutation.mutate({ id: editingEvent.id, data: eventForm });
+                    } else {
+                      createEventMutation.mutate(eventForm);
+                    }
+                  }}
+                  className="space-y-4"
+                >
+                  <div className="space-y-2">
+                    <Label htmlFor="event-title">제목</Label>
+                    <Input
+                      id="event-title"
+                      value={eventForm.title}
+                      onChange={(e) => setEventForm({ ...eventForm, title: e.target.value })}
+                      placeholder="행사 제목"
+                      required
+                      data-testid="input-event-title"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="event-description">설명</Label>
+                    <Textarea
+                      id="event-description"
+                      value={eventForm.description}
+                      onChange={(e) => setEventForm({ ...eventForm, description: e.target.value })}
+                      placeholder="행사 설명"
+                      required
+                      data-testid="input-event-description"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="event-date">일시</Label>
+                      <Input
+                        id="event-date"
+                        type="datetime-local"
+                        value={eventForm.date}
+                        onChange={(e) => setEventForm({ ...eventForm, date: e.target.value })}
+                        required
+                        data-testid="input-event-date"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="event-capacity">정원</Label>
+                      <Input
+                        id="event-capacity"
+                        type="number"
+                        value={eventForm.capacity}
+                        onChange={(e) => setEventForm({ ...eventForm, capacity: parseInt(e.target.value) })}
+                        required
+                        data-testid="input-event-capacity"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="event-location">장소</Label>
+                    <Input
+                      id="event-location"
+                      value={eventForm.location}
+                      onChange={(e) => setEventForm({ ...eventForm, location: e.target.value })}
+                      placeholder="행사 장소"
+                      required
+                      data-testid="input-event-location"
+                    />
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <Button type="button" variant="outline" onClick={() => setEventDialogOpen(false)}>
+                      취소
+                    </Button>
+                    <Button
+                      type="submit"
+                      disabled={createEventMutation.isPending || updateEventMutation.isPending}
+                      data-testid="button-submit-event"
+                    >
+                      {editingEvent ? "수정하기" : "등록하기"}
+                    </Button>
+                  </div>
+                </form>
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          {eventsLoading ? (
+            <div className="space-y-3">
+              {[1, 2, 3].map((i) => (
+                <Skeleton key={i} className="h-24 w-full" />
+              ))}
+            </div>
+          ) : events && events.length > 0 ? (
+            <div className="space-y-3">
+              {events.map((event) => (
+                <Card key={event.id} data-testid={`admin-event-${event.id}`}>
+                  <CardContent className="p-4">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className="font-semibold">{event.title}</h3>
+                          <Badge variant="outline">
+                            {new Date(event.date) > new Date() ? "예정" : "종료"}
+                          </Badge>
+                        </div>
+                        <p className="text-sm text-muted-foreground mb-1">{event.location}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {new Date(event.date).toLocaleString("ko-KR")} | 정원 {event.capacity}명
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={() => openEditEvent(event)}
+                          data-testid={`button-edit-event-${event.id}`}
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={() => {
+                            if (confirm("이 행사를 삭제하시겠습니까?")) {
+                              deleteEventMutation.mutate(event.id);
+                            }
+                          }}
+                          data-testid={`button-delete-event-${event.id}`}
+                        >
+                          <Trash2 className="w-4 h-4 text-destructive" />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <Card>
+              <CardContent className="p-8 text-center">
+                <Calendar className="w-12 h-12 mx-auto mb-3 text-muted-foreground" />
+                <p className="text-muted-foreground">등록된 행사가 없습니다</p>
+              </CardContent>
+            </Card>
+          )}
+        </TabsContent>
+
+        <TabsContent value="announcements" className="space-y-4">
+          <div className="flex justify-end">
+            <Dialog open={announcementDialogOpen} onOpenChange={(open) => {
+              setAnnouncementDialogOpen(open);
+              if (!open) {
+                setEditingAnnouncement(null);
+                resetAnnouncementForm();
+              }
+            }}>
+              <DialogTrigger asChild>
+                <Button data-testid="button-new-announcement">
+                  <Plus className="w-4 h-4 mr-2" />
+                  새 공지사항
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[500px]">
+                <DialogHeader>
+                  <DialogTitle>{editingAnnouncement ? "공지사항 수정" : "새 공지사항"}</DialogTitle>
+                  <DialogDescription>
+                    공지사항 내용을 입력해주세요
+                  </DialogDescription>
+                </DialogHeader>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (editingAnnouncement) {
+                      updateAnnouncementMutation.mutate({ id: editingAnnouncement.id, data: announcementForm });
+                    } else {
+                      createAnnouncementMutation.mutate(announcementForm);
+                    }
+                  }}
+                  className="space-y-4"
+                >
+                  <div className="space-y-2">
+                    <Label htmlFor="announcement-title">제목</Label>
+                    <Input
+                      id="announcement-title"
+                      value={announcementForm.title}
+                      onChange={(e) => setAnnouncementForm({ ...announcementForm, title: e.target.value })}
+                      placeholder="공지사항 제목"
+                      required
+                      data-testid="input-announcement-title"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="announcement-content">내용</Label>
+                    <Textarea
+                      id="announcement-content"
+                      value={announcementForm.content}
+                      onChange={(e) => setAnnouncementForm({ ...announcementForm, content: e.target.value })}
+                      placeholder="공지사항 내용"
+                      required
+                      data-testid="input-announcement-content"
+                    />
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Switch
+                      id="announcement-active"
+                      checked={announcementForm.isActive}
+                      onCheckedChange={(checked) => setAnnouncementForm({ ...announcementForm, isActive: checked })}
+                      data-testid="switch-announcement-active"
+                    />
+                    <Label htmlFor="announcement-active">활성화</Label>
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <Button type="button" variant="outline" onClick={() => setAnnouncementDialogOpen(false)}>
+                      취소
+                    </Button>
+                    <Button
+                      type="submit"
+                      disabled={createAnnouncementMutation.isPending || updateAnnouncementMutation.isPending}
+                      data-testid="button-submit-announcement"
+                    >
+                      {editingAnnouncement ? "수정하기" : "등록하기"}
+                    </Button>
+                  </div>
+                </form>
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          {announcementsLoading ? (
+            <div className="space-y-3">
+              {[1, 2, 3].map((i) => (
+                <Skeleton key={i} className="h-20 w-full" />
+              ))}
+            </div>
+          ) : announcements && announcements.length > 0 ? (
+            <div className="space-y-3">
+              {announcements.map((announcement) => (
+                <Card key={announcement.id} data-testid={`admin-announcement-${announcement.id}`}>
+                  <CardContent className="p-4">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className="font-semibold">{announcement.title}</h3>
+                          <Badge variant={announcement.isActive ? "default" : "secondary"}>
+                            {announcement.isActive ? "활성" : "비활성"}
+                          </Badge>
+                        </div>
+                        <p className="text-sm text-muted-foreground line-clamp-2">{announcement.content}</p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {announcement.createdAt && new Date(announcement.createdAt).toLocaleString("ko-KR")}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={() => openEditAnnouncement(announcement)}
+                          data-testid={`button-edit-announcement-${announcement.id}`}
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={() => {
+                            if (confirm("이 공지사항을 삭제하시겠습니까?")) {
+                              deleteAnnouncementMutation.mutate(announcement.id);
+                            }
+                          }}
+                          data-testid={`button-delete-announcement-${announcement.id}`}
+                        >
+                          <Trash2 className="w-4 h-4 text-destructive" />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <Card>
+              <CardContent className="p-8 text-center">
+                <Megaphone className="w-12 h-12 mx-auto mb-3 text-muted-foreground" />
+                <p className="text-muted-foreground">등록된 공지사항이 없습니다</p>
+              </CardContent>
+            </Card>
+          )}
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}

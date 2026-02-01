@@ -1,4 +1,4 @@
-# 전북 미래 연결 (Jeonbuk Future Link)
+# 전북 미래혁신 포럼 (Jeonbuk Future Innovation Forum)
 
 ## 프로젝트 개요
 전북특별자치도의 피지컬 AI, 반도체, 신재생에너지 산업 발전을 위한 O2O 하이브리드 정책 참여 플랫폼입니다.
@@ -10,12 +10,14 @@
 - **인사이트**: 지역별 발전 전략(새만금, 전주, 익산, 완주, 진안), 로드맵, 포럼 역할
 - **멤버**: 전문가 네트워크, 검색, 프로필 카드
 - **마이페이지**: 기여도 포인트, 활동 내역, 관심 키워드
+- **관리자**: 행사 및 공지사항 관리 (관리자 전용)
 
 ## 기술 스택
 - **Frontend**: React, TypeScript, Tailwind CSS, Shadcn/UI, Wouter (라우팅)
 - **Backend**: Express.js, Node.js
 - **Database**: PostgreSQL with Drizzle ORM
 - **State Management**: TanStack Query
+- **Authentication**: Replit Auth (OpenID Connect)
 
 ## 프로젝트 구조
 ```
@@ -23,20 +25,24 @@ client/
 ├── src/
 │   ├── components/
 │   │   ├── layout/
-│   │   │   └── navigation.tsx  # 상단/하단 네비게이션
+│   │   │   └── navigation.tsx  # 상단/하단 네비게이션 (로그인/로그아웃)
 │   │   └── ui/                  # Shadcn 컴포넌트
+│   ├── hooks/
+│   │   └── use-auth.ts          # 인증 훅
 │   ├── pages/
 │   │   ├── home.tsx            # 메인 페이지
 │   │   ├── agora.tsx           # 아고라 (토론/제안)
 │   │   ├── events.tsx          # 행사 일정
 │   │   ├── insight.tsx         # 인사이트
 │   │   ├── members.tsx         # 멤버
-│   │   └── profile.tsx         # 마이페이지
+│   │   ├── profile.tsx         # 마이페이지
+│   │   └── admin.tsx           # 관리자 페이지
 │   └── App.tsx                 # 메인 앱 라우터
 server/
 ├── db.ts                       # 데이터베이스 연결
 ├── storage.ts                  # 스토리지 인터페이스
 ├── routes.ts                   # API 라우트
+├── auth.ts                     # Replit Auth 설정
 ├── seed.ts                     # 시드 데이터
 └── index.ts                    # 서버 엔트리포인트
 shared/
@@ -44,26 +50,56 @@ shared/
 ```
 
 ## 데이터 모델
-- **users**: 사용자 정보 (이름, 소속, 전문분야, 포인트)
+- **users**: 사용자 정보 (email, firstName, lastName, profileImageUrl, isAdmin, organization, expertise, bio, points)
+- **sessions**: 세션 관리 (Replit Auth)
 - **posts**: 정책 제안 게시글 (제목, 내용, 카테고리, 좋아요)
 - **comments**: 댓글
 - **events**: 오프라인 행사 (제목, 설명, 날짜, 장소, 정원)
 - **eventRegistrations**: 행사 참가 신청
+- **announcements**: 공지사항 (관리자용)
 
 ## API 엔드포인트
+
+### 공개 API
 - `GET /api/users` - 사용자 목록
 - `GET /api/posts` - 게시글 목록
 - `POST /api/posts` - 게시글 작성
 - `POST /api/posts/:id/like` - 좋아요
 - `GET /api/events` - 행사 목록
 - `POST /api/event-registrations` - 행사 참가 신청
+- `GET /api/announcements` - 공지사항 목록
+
+### 인증 API
+- `GET /api/auth/user` - 현재 로그인 사용자
+- `GET /api/login` - 로그인 (Replit Auth)
+- `GET /api/logout` - 로그아웃 (홈으로 리다이렉트)
+- `GET /api/callback` - OAuth 콜백
+
+### 관리자 API (isAdmin=true 필요)
+- `POST /api/admin/events` - 행사 생성
+- `PUT /api/admin/events/:id` - 행사 수정
+- `DELETE /api/admin/events/:id` - 행사 삭제
+- `GET /api/admin/announcements` - 모든 공지사항 (비활성 포함)
+- `POST /api/admin/announcements` - 공지사항 생성
+- `PUT /api/admin/announcements/:id` - 공지사항 수정
+- `DELETE /api/admin/announcements/:id` - 공지사항 삭제
+
+## 인증 시스템
+- Replit Auth (OpenID Connect) 기반
+- 세션 기반 인증 (express-session)
+- 로그인/로그아웃 버튼이 네비게이션에 표시
+- 로그아웃 시 홈페이지로 리다이렉트
+- 관리자는 isAdmin=true인 사용자만 관리자 페이지 접근 가능
 
 ## 개발 명령어
 - `npm run dev` - 개발 서버 실행
 - `npm run db:push` - 데이터베이스 스키마 푸시
 
 ## 최근 변경사항 (2026-02-01)
-- 초기 MVP 개발 완료
-- 6개 페이지 구현 (홈, 아고라, 행사, 인사이트, 멤버, 프로필)
-- PostgreSQL 데이터베이스 연동
-- 시드 데이터 추가 (5명 사용자, 5개 게시글, 4개 행사)
+- Replit Auth 통합 완료
+- 관리자 페이지 추가 (행사/공지사항 관리)
+- 사용자 스키마 업데이트 (firstName, lastName, email, isAdmin)
+- 공지사항 테이블 추가
+- 세션 테이블 추가
+- 멤버/프로필 페이지 새 스키마 적용
+- 로그아웃 시 홈으로 리다이렉트
