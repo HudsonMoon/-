@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertPostSchema, insertEventSchema, insertAnnouncementSchema, insertEventRegistrationSchema } from "@shared/schema";
+import { insertPostSchema, insertEventSchema, insertAnnouncementSchema, insertEventRegistrationSchema, insertResourceSchema } from "@shared/schema";
 import { isAuthenticated } from "./replit_integrations/auth";
 import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
 
@@ -304,6 +304,88 @@ export async function registerRoutes(
       res.json(registrations);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch registrations" });
+    }
+  });
+
+  // Public: Get active resources
+  app.get("/api/resources", async (req, res) => {
+    try {
+      const resources = await storage.getActiveResources();
+      res.json(resources);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch resources" });
+    }
+  });
+
+  // Public: Get resource by id (increments view count)
+  app.get("/api/resources/:id", async (req, res) => {
+    try {
+      const resource = await storage.getResource(req.params.id);
+      if (!resource) {
+        return res.status(404).json({ error: "Resource not found" });
+      }
+      await storage.incrementResourceViews(req.params.id);
+      res.json(resource);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch resource" });
+    }
+  });
+
+  // Public: Increment download count
+  app.post("/api/resources/:id/download", async (req, res) => {
+    try {
+      const resource = await storage.incrementResourceDownloads(req.params.id);
+      if (!resource) {
+        return res.status(404).json({ error: "Resource not found" });
+      }
+      res.json(resource);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to increment downloads" });
+    }
+  });
+
+  // Admin: Get all resources (including inactive)
+  app.get("/api/admin/resources", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const resources = await storage.getResources();
+      res.json(resources);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch resources" });
+    }
+  });
+
+  // Admin: Create resource
+  app.post("/api/admin/resources", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const validatedData = insertResourceSchema.parse(req.body);
+      const resource = await storage.createResource(validatedData);
+      res.status(201).json(resource);
+    } catch (error) {
+      console.error("Create resource error:", error);
+      res.status(400).json({ error: "Invalid resource data" });
+    }
+  });
+
+  // Admin: Update resource
+  app.put("/api/admin/resources/:id", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const resource = await storage.updateResource(req.params.id as string, req.body);
+      if (!resource) {
+        return res.status(404).json({ error: "Resource not found" });
+      }
+      res.json(resource);
+    } catch (error) {
+      res.status(400).json({ error: "Failed to update resource" });
+    }
+  });
+
+  // Admin: Delete resource
+  app.delete("/api/admin/resources/:id", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      await storage.deleteResource(req.params.id as string);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete resource" });
     }
   });
 

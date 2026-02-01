@@ -5,7 +5,8 @@ import {
   type Event, type InsertEvent,
   type EventRegistration, type InsertEventRegistration,
   type Announcement, type InsertAnnouncement,
-  users, posts, comments, events, eventRegistrations, announcements
+  type Resource, type InsertResource,
+  users, posts, comments, events, eventRegistrations, announcements, resources
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
@@ -42,6 +43,15 @@ export interface IStorage {
   createAnnouncement(announcement: InsertAnnouncement): Promise<Announcement>;
   updateAnnouncement(id: string, announcement: Partial<InsertAnnouncement>): Promise<Announcement | undefined>;
   deleteAnnouncement(id: string): Promise<boolean>;
+
+  getResources(): Promise<Resource[]>;
+  getActiveResources(): Promise<Resource[]>;
+  getResource(id: string): Promise<Resource | undefined>;
+  createResource(resource: InsertResource): Promise<Resource>;
+  updateResource(id: string, resource: Partial<InsertResource>): Promise<Resource | undefined>;
+  deleteResource(id: string): Promise<boolean>;
+  incrementResourceViews(id: string): Promise<Resource | undefined>;
+  incrementResourceDownloads(id: string): Promise<Resource | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -200,6 +210,60 @@ export class DatabaseStorage implements IStorage {
   async deleteAnnouncement(id: string): Promise<boolean> {
     await db.delete(announcements).where(eq(announcements.id, id));
     return true;
+  }
+
+  async getResources(): Promise<Resource[]> {
+    return await db.select().from(resources).orderBy(desc(resources.createdAt));
+  }
+
+  async getActiveResources(): Promise<Resource[]> {
+    return await db.select().from(resources).where(eq(resources.isActive, true)).orderBy(desc(resources.createdAt));
+  }
+
+  async getResource(id: string): Promise<Resource | undefined> {
+    const [resource] = await db.select().from(resources).where(eq(resources.id, id));
+    return resource;
+  }
+
+  async createResource(insertResource: InsertResource): Promise<Resource> {
+    const [resource] = await db.insert(resources).values(insertResource).returning();
+    return resource;
+  }
+
+  async updateResource(id: string, updateData: Partial<InsertResource>): Promise<Resource | undefined> {
+    const [resource] = await db
+      .update(resources)
+      .set({ ...updateData, updatedAt: new Date() })
+      .where(eq(resources.id, id))
+      .returning();
+    return resource;
+  }
+
+  async deleteResource(id: string): Promise<boolean> {
+    await db.delete(resources).where(eq(resources.id, id));
+    return true;
+  }
+
+  async incrementResourceViews(id: string): Promise<Resource | undefined> {
+    const [resource] = await db.select().from(resources).where(eq(resources.id, id));
+    if (!resource) return undefined;
+    const [updated] = await db
+      .update(resources)
+      .set({ views: (resource.views || 0) + 1 })
+      .where(eq(resources.id, id))
+      .returning();
+    return updated;
+  }
+
+  async incrementResourceDownloads(id: string): Promise<Resource | undefined> {
+    const [resource] = await db.select().from(resources).where(eq(resources.id, id));
+    if (!resource) return undefined;
+    const [updated] = await db
+      .update(resources)
+      .set({ downloads: (resource.downloads || 0) + 1 })
+      .where(eq(resources.id, id))
+      .returning();
+    return updated;
   }
 }
 

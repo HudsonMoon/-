@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Home, MessageSquare, Calendar, Lightbulb, Users, User, LogIn, LogOut, Settings, Shield } from "lucide-react";
+import { Home, MessageSquare, Calendar, Lightbulb, Users, User, LogIn, LogOut, Settings, Shield, FolderOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -16,6 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 const navItems = [
   { path: "/", label: "홈", icon: Home },
   { path: "/agora", label: "아고라", icon: MessageSquare },
+  { path: "/resources", label: "자료실", icon: FolderOpen },
   { path: "/events", label: "행사", icon: Calendar },
   { path: "/insight", label: "인사이트", icon: Lightbulb },
   { path: "/members", label: "멤버", icon: Users },
