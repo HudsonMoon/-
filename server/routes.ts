@@ -111,6 +111,8 @@ export async function registerRoutes(
       if (!post) {
         return res.status(404).json({ error: "Post not found" });
       }
+      // Increment view count
+      await storage.incrementViews(req.params.id);
       res.json(post);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch post" });

@@ -7,6 +7,7 @@ import { TopNavigation, BottomNavigation } from "@/components/layout/navigation"
 import NotFound from "@/pages/not-found";
 import HomePage from "@/pages/home";
 import AgoraPage from "@/pages/agora";
+import PostDetailPage from "@/pages/post-detail";
 import EventsPage from "@/pages/events";
 import InsightPage from "@/pages/insight";
 import MembersPage from "@/pages/members";
@@ -19,7 +20,7 @@ function Router() {
     <Switch>
       <Route path="/" component={HomePage} />
       <Route path="/agora" component={AgoraPage} />
-      <Route path="/agora/:id" component={AgoraPage} />
+      <Route path="/agora/:id">{(params) => <PostDetailPage id={params.id} />}</Route>
       <Route path="/events" component={EventsPage} />
       <Route path="/events/:id" component={EventsPage} />
       <Route path="/insight" component={InsightPage} />
