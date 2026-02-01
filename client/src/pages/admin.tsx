@@ -65,6 +65,7 @@ export default function AdminPage() {
     title: "",
     content: "",
     isActive: true,
+    isPopup: false,
   });
 
   const [resourceForm, setResourceForm] = useState({
@@ -285,6 +286,7 @@ export default function AdminPage() {
       title: "",
       content: "",
       isActive: true,
+      isPopup: false,
     });
   };
 
@@ -320,6 +322,7 @@ export default function AdminPage() {
       title: announcement.title,
       content: announcement.content,
       isActive: announcement.isActive ?? true,
+      isPopup: announcement.isPopup ?? false,
     });
     setAnnouncementDialogOpen(true);
   };
@@ -722,6 +725,15 @@ export default function AdminPage() {
                     />
                     <Label htmlFor="announcement-active">활성화</Label>
                   </div>
+                  <div className="flex items-center space-x-2">
+                    <Switch
+                      id="announcement-popup"
+                      checked={announcementForm.isPopup}
+                      onCheckedChange={(checked) => setAnnouncementForm({ ...announcementForm, isPopup: checked })}
+                      data-testid="switch-announcement-popup"
+                    />
+                    <Label htmlFor="announcement-popup">팝업 표시</Label>
+                  </div>
                   <div className="flex justify-end gap-2">
                     <Button type="button" variant="outline" onClick={() => setAnnouncementDialogOpen(false)}>
                       취소
@@ -752,11 +764,16 @@ export default function AdminPage() {
                   <CardContent className="p-4">
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
+                        <div className="flex items-center gap-2 mb-1 flex-wrap">
                           <h3 className="font-semibold">{announcement.title}</h3>
                           <Badge variant={announcement.isActive ? "default" : "secondary"}>
                             {announcement.isActive ? "활성" : "비활성"}
                           </Badge>
+                          {announcement.isPopup && (
+                            <Badge variant="outline" className="bg-amber-100 text-amber-800 border-amber-300">
+                              팝업
+                            </Badge>
+                          )}
                         </div>
                         <p className="text-sm text-muted-foreground line-clamp-2">{announcement.content}</p>
                         <p className="text-xs text-muted-foreground mt-1">

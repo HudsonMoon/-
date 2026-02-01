@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PopupAnnouncement } from "@/components/popup-announcement";
 import { 
   Lightbulb, 
   Calendar, 
@@ -63,7 +64,9 @@ export default function HomePage() {
   const popularPosts = posts?.slice(0, 5) || [];
 
   return (
-    <div className="space-y-8 pb-20 md:pb-8">
+    <>
+      <PopupAnnouncement />
+      <div className="space-y-8 pb-20 md:pb-8">
       <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-primary to-primary/80 text-primary-foreground p-6 md:p-10">
         <div className="relative z-10">
           <Badge variant="secondary" className="mb-4">
@@ -257,5 +260,6 @@ export default function HomePage() {
         )}
       </section>
     </div>
+    </>
   );
 }

@@ -1,5 +1,14 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+
+function getVisitorId(): string {
+  let visitorId = localStorage.getItem("visitorId");
+  if (!visitorId) {
+    visitorId = "visitor_" + Math.random().toString(36).substring(2) + Date.now().toString(36);
+    localStorage.setItem("visitorId", visitorId);
+  }
+  return visitorId;
+}
 import { Link } from "wouter";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -58,8 +67,14 @@ export default function AgoraPage() {
   const [newPost, setNewPost] = useState({ title: "", content: "", category: "반도체/AI" });
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
   const [isUploading, setIsUploading] = useState(false);
+  const [visitorId, setVisitorId] = useState<string>("");
+  const [likedPosts, setLikedPosts] = useState<Set<string>>(new Set());
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    setVisitorId(getVisitorId());
+  }, []);
 
   const { data: posts, isLoading } = useQuery<Post[]>({
     queryKey: ["/api/posts"],
@@ -82,13 +97,41 @@ export default function AgoraPage() {
   });
 
   const likePostMutation = useMutation({
-    mutationFn: async (postId: string) => {
-      return apiRequest("POST", `/api/posts/${postId}/like`, {});
+    mutationFn: async ({ postId, action }: { postId: string; action: "like" | "unlike" }) => {
+      const endpoint = action === "like" ? `/api/posts/${postId}/like` : `/api/posts/${postId}/unlike`;
+      return apiRequest("POST", endpoint, { visitorId });
     },
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      setLikedPosts(prev => {
+        const newSet = new Set(prev);
+        if (variables.action === "like") {
+          newSet.add(variables.postId);
+        } else {
+          newSet.delete(variables.postId);
+        }
+        return newSet;
+      });
     },
   });
+
+  useEffect(() => {
+    if (posts && visitorId) {
+      posts.forEach(async (post) => {
+        try {
+          const res = await fetch(`/api/posts/${post.id}/liked?visitorId=${encodeURIComponent(visitorId)}`);
+          if (res.ok) {
+            const { liked } = await res.json();
+            if (liked) {
+              setLikedPosts(prev => new Set(prev).add(post.id));
+            }
+          }
+        } catch (error) {
+          // Ignore errors
+        }
+      });
+    }
+  }, [posts, visitorId]);
 
   const filteredPosts = selectedCategory === "전체" 
     ? posts 
@@ -453,11 +496,15 @@ export default function AgoraPage() {
                           <Button 
                             variant="ghost" 
                             size="icon"
-                            onClick={() => likePostMutation.mutate(post.id)}
+                            onClick={() => {
+                              const isLiked = likedPosts.has(post.id);
+                              likePostMutation.mutate({ postId: post.id, action: isLiked ? "unlike" : "like" });
+                            }}
                             disabled={likePostMutation.isPending}
                             data-testid={`button-like-${post.id}`}
+                            className={likedPosts.has(post.id) ? "text-primary" : ""}
                           >
-                            <ThumbsUp className="w-5 h-5" />
+                            <ThumbsUp className={`w-5 h-5 ${likedPosts.has(post.id) ? "fill-primary" : ""}`} />
                           </Button>
                           <span className="text-sm font-medium">{post.likes}</span>
                         </div>
