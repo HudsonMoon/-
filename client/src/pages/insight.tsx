@@ -145,7 +145,7 @@ const regions = [
     subtitle: "🔵 삼성 2나노 첨단 Fab (Solid Fab) + 🟠 현대 로봇 NPU",
     description: "단단한 화강암반 위에 삼성전자 2나노(SF2) 첨단 공정 Fab과 현대차 로봇 전용 AI 칩 팹이 결합된 대한민국 반도체 심장부",
     keyMetrics: [
-      { icon: Atom, label: "🔵 삼성 첨단", value: "2나노(SF2)", description: "2031년 양산 목표" },
+      { icon: Atom, label: "🔵 삼성 첨단", value: "2나노(SF2)", description: "2029년 말 양산 시작" },
       { icon: Mountain, label: "지반 안정성", value: "화강암반", description: "진동 제로, TSMC 대비 우위" },
       { icon: Bot, label: "🟠 현대 NPU", value: "로봇 AI칩", description: "2029년 양산 목표" },
     ],
@@ -155,7 +155,7 @@ const regions = [
         items: [
           "[핵심] 익산 = 삼성전자 2나노(SF2) 첨단 공정 메인 Fab",
           "[지반] 화강암반 기반 → 진동 리스크 제로 (TSMC 경쟁 우위)",
-          "[목표] 2031년 2나노 양산 시작 (TSMC 대비 공기 2년 단축)",
+          "[목표] 2029년 말 2나노 양산 시작 (TSMC 대비 공기 2년 단축)",
           "[수율] 지반 안정성으로 초기 수율 90%+ 목표 달성 용이",
           "[세제] 법인세 5년 면제 → 약 5~8조원 세제 혜택",
           "[고객] Apple, NVIDIA 등 Tier-1 고객사 RE100 요구 충족",
