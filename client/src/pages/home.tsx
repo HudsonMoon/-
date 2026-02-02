@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,7 +16,10 @@ import {
   TrendingUp,
   Building2,
   Briefcase,
-  Cpu
+  Cpu,
+  Target,
+  FileText,
+  Award
 } from "lucide-react";
 import type { Post, Event } from "@shared/schema";
 
@@ -49,6 +52,36 @@ const stats = [
   { icon: TrendingUp, label: "투자 목표", value: "1조 2,000억", suffix: "원" },
   { icon: Briefcase, label: "일자리 창출", value: "5,000", suffix: "개+" },
   { icon: Cpu, label: "AI/로봇 기업", value: "200", suffix: "개+" },
+];
+
+const roadmap = [
+  { year: "2026", goal: "기반 조성", investment: "1,500억원", description: "포럼 설립, 조례 제정, 삼성·현대차 MOU 체결" },
+  { year: "2027", goal: "인프라 착수", investment: "2,800억원", description: "익산 반도체 클러스터, 진안 데이터센터 설계" },
+  { year: "2028", goal: "본격 가동", investment: "4,200억원", description: "삼성 익산 팹 착공, 현대차 로봇 라인" },
+  { year: "2029", goal: "생태계 완성", investment: "3,500억원", description: "글로벌 인증센터, 스타트업 100개 유치" },
+];
+
+const forumRoles = [
+  {
+    icon: Lightbulb,
+    title: "정책 수립 (Think-Tank)",
+    description: "전북 피지컬 AI 발전 전략 등 전문보고서 발행"
+  },
+  {
+    icon: Target,
+    title: "정책 감시 (Watchdog)",
+    description: "행정사무감사 모니터링, 정책 이행도 평가"
+  },
+  {
+    icon: FileText,
+    title: "홍보·커뮤니케이션 (PR)",
+    description: "정책 세미나, 월간 전북 미래 리포트 발행"
+  },
+  {
+    icon: Award,
+    title: "정책 옹호 (Advocacy)",
+    description: "합법적 로비, 조례 제정, 중앙정부 협력"
+  },
 ];
 
 export default function HomePage() {
@@ -126,6 +159,52 @@ export default function HomePage() {
                 </CardContent>
               </Card>
             </Link>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+          <TrendingUp className="w-5 h-5 text-primary" />
+          2026-2029 중기 발전 계획
+        </h2>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {roadmap.map((item, idx) => (
+            <Card key={item.year} className={idx === 0 ? "border-primary" : ""} data-testid={`roadmap-${item.year}`}>
+              <CardHeader className="pb-2 p-4">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-2xl font-bold text-primary">{item.year}</CardTitle>
+                  {idx === 0 && <Badge className="text-xs">현재</Badge>}
+                </div>
+                <CardDescription className="font-semibold text-foreground text-sm">
+                  {item.goal}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-4 pt-0">
+                <p className="text-sm font-bold text-primary mb-1">{item.investment}</p>
+                <p className="text-xs text-muted-foreground line-clamp-2">{item.description}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+          <Users className="w-5 h-5 text-primary" />
+          포럼의 4대 핵심 역할
+        </h2>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {forumRoles.map((role, idx) => (
+            <Card key={idx} data-testid={`role-card-${idx}`}>
+              <CardContent className="p-4">
+                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-3">
+                  <role.icon className="w-5 h-5 text-primary" />
+                </div>
+                <h3 className="font-semibold text-sm mb-1">{role.title}</h3>
+                <p className="text-xs text-muted-foreground">{role.description}</p>
+              </CardContent>
+            </Card>
           ))}
         </div>
       </section>
