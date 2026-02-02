@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>완주 피지컬 AI SW 플랫폼 및 실증 사업: 대한민국 미래 산업의 청사진</title>
+<link href="https://us-tiangong-data.oss-accelerate.aliyuncs.com/doc/gemini_css/table.css?OSSAccessKeyId=LTAI5tGmBYBVtG6Cxb4BaviJ&amp;Expires=4914044665&amp;Signature=X%2F%2BipJztge3UJ3Ojq5wcxRk%2F7zk%3D" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.css" rel="stylesheet"/>
+<link href="https://us-tiangong-data.oss-accelerate.aliyuncs.com/doc/new_color_css/blue_v2.css?OSSAccessKeyId=LTAI5tGmBYBVtG6Cxb4BaviJ&amp;Expires=33299356499&amp;Signature=YGVaTE9YLO97otxLx%2FGBU8pQEr4%3D" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script src="https://us-tiangong-data.oss-accelerate.aliyuncs.com/doc/gemini_css/macarons_v3.js?OSSAccessKeyId=LTAI5tGmBYBVtG6Cxb4BaviJ&amp;Expires=4914188348&amp;Signature=MwRQXZxEbIvEbAqpPwRW%2B%2BSSug0%3D"></script>
+<style>.container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 24px 40px;
+    background-color: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    }
+.chart-container {
+    position: relative;
+    margin: 3em auto;
+    max-width: 700px;
+    min-height: 200px;
+    max-height: 400px;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    }
+img {
+    display: block;
+    overflow: hidden;
+    max-width: 100%;
+    max-height: 280px;
+    margin: 1em auto;
+    border-radius: 8px;
+    }
+h1 {
+    font-size: 28px;
+    margin-top: 24px;
+    margin-bottom: 20px;
+    }
+h5 {
+    font-size: 16px;
+    }
+body {
+    line-height: 1.6;
+    color: #333;
+    margin: 0 24px 0 24px;
+    padding: 0;
+    background-color: #f9f9f9;
+    font-size: 16px;
+    max-width: None;
+    }
+header {
+    text-align: center;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #005a9c;
+    }
+header h1 {
+    font-size: 2.2em;
+    margin-bottom: 10px;
+    }
+header p {
+    font-size: 1.1em;
+    color: #555;
+    }
+h2 {
+    font-size: 22px;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+    margin-top: 40px;
+    }
+h3 {
+    font-size: 20px;
+    margin-top: 30px;
+    }
+h4 {
+    font-size: 18px;
+    padding: 10px;
+    border-left: 5px solid #007bff;
+    margin-top: 20px;
+    }
+p, ul, li {
+    font-size: 1em;
+    color: #444;
+    }
+ul {
+    list-style-type: disc;
+    padding-left: 20px;
+    }
+li {
+    margin-bottom: 10px;
+    }
+strong {
+    }
+.highlight {
+    background-color: #fff3cd;
+    padding: 2px 6px;
+    border-radius: 4px;
+    }
+.quote {
+    border-left: 4px solid #ccc;
+    padding-left: 15px;
+    margin: 20px 0;
+    font-style: italic;
+    color: #666;
+    }
+.source-link {
+    font-size: 0.9em;
+    color: #007bff;
+    text-decoration: none;
+    }
+.source-link:hover {
+    text-decoration: underline;
+    }
+figure {
+    margin: 20px 0;
+    text-align: center;
+    }
+figure img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+figcaption {
+    font-size: 0.9em;
+    color: #666;
+    margin-top: 8px;
+    }
+.task-box {
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 20px;
+    background-color: #fdfdfd;
+    }
+.task-box h4 {
+    margin-top: 0;
+    }
+.info-box {
+    background-color: #eef7ff;
+    border: 1px solid #bde0fe;
+    padding: 15px;
+    border-radius: 5px;
+    margin: 20px 0;
+    }
+.info-box p {
+    margin: 0;
+    }
+.date-stamp {
+    text-align: right;
+    color: #888;
+    font-size: 0.9em;
+    margin-bottom: 20px;
+    }
+@media only screen and (max-device-width: 768px) {
+            body {
+                padding: 0;
+                margin: 0;
+                font-size: 15px;
+                line-height: 1.5;
+            }
+
+            .container {
+                padding: 0;
+                margin: 16px 20px 30px;
+                box-shadow: none;
+            }
+
+            h1,
+            h2,
+            h3,
+            h4 {
+            }
+
+            h1 {
+                font-size: 1.87em;
+                line-height: 1.6;
+                margin-bottom: 0.5em;
+                text-align: center;
+            }
+
+            h2 {
+                font-size: 1.6em;
+                font-weight: 600;
+                margin-top: 1.3em;
+                margin-bottom: 0.8em;
+                border-bottom: 1px solid #eee;
+                padding-bottom: 0.5em;
+            }
+
+            h3 {
+                font-size: 1.2em;
+                font-weight: 600;
+                margin-top: 1em;
+                margin-bottom: 0.6em;
+            }
+
+            h4 {
+                font-size: 1.1em;
+                font-weight: 500;
+                margin-top: 1em;
+                margin-bottom: 0.5em;
+                font-style: normal;
+            }
+
+            h5 {
+                font-size: 1em;
+                font-weight: 500;
+                margin-bottom: 1.2em;
+            }
+
+            ul,
+            ol {
+                font-size: 1em; /* Equivalent to 17.6px if base is 16px */
+                font-weight: 400;
+                margin-bottom: 1.2em;
+                line-height: 1.8;
+            }
+
+            p {
+                font-size: 1em;
+                line-height: 1.8; /* Equivalent to 17.6px if base is 16px */
+                font-weight: 400;
+                margin-top: 0.8em;
+                margin-bottom: 0.8em;
+            }
+
+            blockquote {
+                padding: 1em 1.2em;
+
+            p {
+                margin: 0;
+            }
+        }
+
+        figcaption {
+            margin-top: 0.5em;
+            font-size: 0.8em; /* Equivalent to 17.6px if base is 16px */
+            font-weight: 400;
+            text-align: center;
+            font-style: normal;
+            color: #7F8896;
+        }
+
+        img {
+            display: block;
+            overflow: hidden;
+            max-width: 100%;
+            max-height: 335px;
+            margin: 1em auto;
+            border-radius: 8px;
+        }
+        }</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1 id="section-1">완주 피지컬 AI SW 플랫폼 및 실증 사업: 대한민국 미래 산업의 청사진</h1>
+<p>산업별 심층 분석 및 2026년 최신 동향 기반 전략 제안</p>
+</header>
+<div class="date-stamp">작성일: 2026년 1월 22일</div>
+<section id="intro">
+<h2 id="section-1">서문: 디지털 지능에서 물리적 지능으로의 전환</h2>
+<p>인공지능(AI) 기술의 패러다임이 바야흐로 전환기를 맞이하고 있다. 텍스트와 이미지를 생성하는 '생성형 AI(Generative AI)'의 시대를 지나, AI가 로봇과 모빌리티라는 하드웨어에 탑재되어 실제 물리적 세계와 상호작용하며 노동을 수행하는 <strong>'피지컬 AI(Physical AI)'</strong>의 시대가 도래했다. 2026년 1월, 라스베이거스에서 열린 <a class="source-link" href="https://www.chosun.com/economy/tech_it/2026/01/07/TUCY23EZUZGN7J7TMPR3FX22JE/" target="_blank">CES 2026</a>은 엔비디아 CEO 젠슨 황의 "피지컬 AI의 ChatGPT 모멘트가 도래했다"는 선언과 함께 이 거대한 전환을 전 세계에 각인시켰다.</p>
+<p>피지컬 AI는 단순히 코드를 생성하는 것을 넘어, 중력을 거스르고, 마찰력을 계산하며, 예측 불가능한 물리적 환경 속에서 작업을 완수해야 하는 고차원적인 기술적 난제를 안고 있다. 시장조사기관 투워즈헬스케어는 피지컬 AI 시장 규모가 2024년 41억 2000만 달러에서 2034년 611억 9000만 달러로 연평균 30% 이상 성장할 것으로 전망하며 (<a class="source-link" href="https://www.chosun.com/economy/weeklybiz/2026/01/01/KAOQNVJRMVBCBJBY76HHQOJTME/" target="_blank">출처: 조선일보</a>), 그 잠재력을 입증하고 있다.</p>
+<p>이러한 맥락에서 전북 완주군이 추진하는 <strong>'피지컬 AI SW 플랫폼 및 실증 사업'</strong>은 단순한 지역 개발 사업을 넘어, 대한민국이 차세대 로봇 및 모빌리티 산업의 주도권을 쥐기 위한 국가적 전초기지로서의 성격을 띤다. 완주는 이미 국내 유일의 <strong>'수소특화 국가산업단지'</strong>이자 <strong>'수소 시범도시'</strong>로 지정되어 있어, 로봇과 모빌리티의 핵심 동력원인 에너지(수소)와 지능(AI)이 결합할 수 있는 최적의 입지 조건을 갖추고 있다. 정부는 2030년까지 1조 원 규모의 예산을 투입하여 (<a class="source-link" href="https://www.jjilbo.com/news/articleView.html?idxno=324526" target="_blank">출처: 전주일보</a>) 완주를 글로벌 피지컬 AI 혁신 거점으로 육성할 계획이다.</p>
+<p>본 보고서는 현대차그룹, SK, LG, LS 등 주요 대기업과 리벨리온, 딥엑스 등 AI 반도체 팹리스 기업, 그리고 방위산업체들이 이 완주 피지컬 AI 실증단지에서 무엇을 테스트하고, 어떤 기술을 개발해야 하는지에 대한 구체적이고 매력적인 투자 실천 과제를 심층 분석을 통해 제시하고자 한다. 각 기업이 보유한 기술적 강점과 완주군이 제공하는 인프라(규제자유특구, 수소 공급망, 디지털 트윈 등)의 교집합을 정밀하게 타격하여, 실질적인 R&amp;D 로드맵과 사업화 전략을 도출하는 것이 본 보고서의 핵심 목표이다.</p>
+</section>
+<section id="cluster-value">
+<h2 id="section-2">1. 완주 피지컬 AI 클러스터의 전략적 가치와 인프라 분석</h2>
+<h3 id="section-2-1">1.1. 피지컬 AI 실증단지의 정의와 차별성</h3>
+<p>완주 피지컬 AI 실증단지는 AI가 가상 공간(Simulation)에서 학습한 내용을 현실 공간(Real World)에 적용할 때 발생하는 간극, 즉 'Sim-to-Real Gap'을 해소하기 위한 거대한 테스트베드이다.</p>
+<ul>
+<li><strong>예타 면제와 신속한 추진:</strong> 본 사업은 인공지능 기술의 지역 균형 발전과 산업 고도화를 위해 예비타당성 조사를 면제받아, 경쟁 지역 대비 압도적으로 빠른 속도로 인프라 구축이 진행되고 있다. 이는 기업들에게 '시장 선점(Time-to-Market)'의 기회를 제공한다.</li>
+<li><strong>산학연 협력 생태계:</strong> KAIST와 전북대학교의 AI 연구실이 실증단지 내에 위치하여, 기업이 개발한 알고리즘을 즉각적으로 학계의 최신 이론으로 검증하고 보완할 수 있는 시스템을 갖추고 있다.</li>
+</ul>
+<h3 id="section-2-2">1.2. 수소 에너지와 로보틱스의 융합 (Hydrogen-Powered Robotics)</h3>
+<p>완주는 단순한 AI 단지가 아니다. 수소 생산, 저장, 운송, 활용이 모두 가능한 수소 특화 도시이다.</p>
+<ul>
+<li><strong>에너지 밀도의 한계 극복:</strong> 현재 배터리 기반 로봇은 가동 시간이 짧고 충전 시간이 길어 24시간 연속 운용이 불가능하다. 반면, 수소 연료전지를 탑재한 로봇은 5분 충전으로 장시간 고출력 작업이 가능하다. 완주는 이러한 <strong>'수소 로봇(Hydrogen Robotics)'</strong>을 실증할 수 있는 세계 유일의 테스트베드이다.</li>
+<li><strong>인프라:</strong> 완주는 하루 1.2톤의 수소를 생산하고 파이프라인을 통해 공급하는 인프라를 갖추고 있다. 이는 대형 물류 로봇이나 UAM(도심항공교통) 기체의 연료 공급 문제를 해결해 준다.</li>
+</ul>
+<h3 id="section-2-3">1.3. 규제 샌드박스와 디지털 트윈</h3>
+<p>완주는 LX(한국국토정보공사)와 협력하여 산업단지 전체를 <strong>디지털 트윈(Digital Twin)</strong>으로 구현하고 있다. 이는 기업들이 가상 공간에서 1차적으로 시뮬레이션을 수행한 후, 동일한 좌표계와 환경을 가진 현실 공간에서 2차 실증을 할 수 있게 함으로써 R&amp;D 비용을 획기적으로 절감시켜 준다. 또한, 전북특별법 특례를 활용한 '<a class="source-link" href="https://www.munhwa.com/article/11558473" target="_blank">메가 샌드박스</a>' 도입으로 무인 이동체와 관련된 다양한 규제 특례가 적용되어, 도로교통법 등의 제약 없이 자유로운 실외 주행 테스트가 가능하다.</p>
+</section>
+<section id="hyundai">
+<h2 id="section-3">2. 현대차그룹: 로보틱스 파운드리와 수소 모빌리티의 전진기지</h2>
+<h3 id="section-3-1">2.1. 투자 매력도 및 전략적 방향성</h3>
+<p>현대차그룹은 국내에 125조 원을 투자하며 '로봇 파운드리(Robot Foundry)' 생태계를 조성하겠다고 선언하였다. 완주는 현대차 전주공장(상용차 생산 거점)이 위치한 곳으로, 현대차그룹의 로보틱스 전략과 수소 전략이 교차하는 지정학적 요충지이다. 특히 <a class="source-link" href="https://www.hyundai.com/worldwide/ko/brand-journal/mobility-solution/ces-2026-robotics-mediaday" target="_blank">CES 2026</a>에서 보스턴 다이내믹스의 휴머노이드 로봇 '아틀라스' 양산 계획을 발표하며, 완주는 이를 실제 산업 현장에 적용하고 데이터를 확보할 최적의 실증 단지로 부상했다. 완주는 현대차 상용차 공장이라는 거대한 '수요처'와 수소라는 '에너지원'을 동시에 보유하고 있어, 현대차그룹이 지향하는 <strong>"스마트 팩토리에서 스마트 시티까지"</strong>의 확장을 실현할 최적지이다.</p>
+<figure>
+<img alt="보스턴 다이내믹스의 휴머노이드 로봇 아틀라스" src="https://agents-download.skywork.ai/image/rt/59dd255ef9c46a9f8f535d1d62392516.jpg" style="max-height: 280px; max-width: 100%;"/>
+<figcaption>그림1. 보스턴 다이내믹스의 완전 전기식 휴머노이드 로봇, 아틀라스(Atlas). 2028년부터 현대차 공장에 투입될 예정이다. (출처: Boston Dynamics)</figcaption>
+</figure>
+<div class="task-box">
+<h4>[실천 과제 2-A] 수소 연료전지 기반 고중량 자율주행 물류 로봇(H2-AMR) 개발 및 실증</h4>
+<p><strong>[과제 개요]</strong> 배터리 기반의 기존 AMR(Autonomous Mobile Robot)은 무거운 상용차 부품을 운반하기에는 출력이 부족하고 충전 시간이 길어 생산성을 저하시킨다. 이에 완주의 수소 인프라를 활용하여, 수소 연료전지로 구동되는 고중량(1톤급 이상) H2-AMR을 개발하고 실증한다.</p>
+<p><strong>[세부 실행 방안]</strong></p>
+<ul>
+<li><strong>플랫폼 최적화:</strong> 현대차 로보틱스랩의 모베드 플랫폼을 기반으로 하되, HTWO(현대차 수소연료전지 브랜드)의 소형 연료전지 파워팩을 탑재할 수 있도록 섀시를 개조한다. 이는 배터리 대비 에너지 밀도를 3배 이상 높여 24시간 연속 가동을 가능하게 한다.</li>
+<li><strong>자율 충전 시스템:</strong> 로봇이 수소 충전소에 스스로 도킹하여 연료를 주입하는 '자동 로봇 충전 팔(Robotic Refueling Arm)' 인터페이스를 개발한다. 전기 충전과 달리 기밀 유지와 압력 제어가 필요한 고난도 기술이므로, 완주 테크노밸리 내 실증센터에서 안전성을 검증한다.</li>
+<li><strong>실증 시나리오:</strong> 완주 수소국가산단 내 부품 협력사 공장에서 현대차 전주공장 조립 라인까지 부품을 운송하는 라스트마일 물류에 투입한다. 이를 통해 공장 내부뿐만 아니라 공장과 공장 사이(Inter-factory)를 오가는 실외 자율주행 성능을 검증한다.</li>
+</ul>
+<p><strong>[기대 효과]</strong></p>
+<ul>
+<li><strong>기술적 우위:</strong> 전 세계적으로 아직 초기 단계인 수소 로봇 표준을 선점한다.</li>
+<li><strong>데이터 확보:</strong> 고중량 화물 적재 시의 동역학 변화 데이터를 수집하여 피지컬 AI의 제어 알고리즘(MPC: Model Predictive Control)을 고도화한다.</li>
+</ul>
+</div>
+<div class="task-box">
+<h4>[실천 과제 2-B] 인간-로봇 협업(HRC)을 위한 웨어러블 AI 관제 시스템 구축</h4>
+<p><strong>[과제 개요]</strong> 현대차 전주공장의 트럭/버스 생산 라인은 작업자의 육체적 부담이 큰 오버헤드 작업이 많다. 'X-ble Shoulder'와 같은 웨어러블 로봇을 보급하되, 단순 근력 보조를 넘어 작업자의 의도를 예측하는 <strong>'능동형 피지컬 AI'</strong>를 적용한다.</p>
+<p><strong>[세부 실행 방안]</strong></p>
+<ul>
+<li><strong>의도 예측 AI 탑재:</strong> 웨어러블 로봇에 근전도(EMG) 센서와 소형 카메라를 부착하고, 작업자가 팔을 들어올리려는 미세한 근육 움직임을 0.1초 내에 감지하여 모터를 선제적으로 구동하는 AI 모델을 적용한다.</li>
+<li><strong>공장 전체 관제:</strong> 다수의 작업자가 착용한 로봇에서 수집된 데이터를 완주 산단 디지털 트윈 서버로 전송하여, 작업자의 피로도를 실시간 히트맵(Heatmap)으로 시각화한다. 특정 공정에서 피로도가 급증하면, 라인 속도를 AI가 자동으로 조절하거나 휴식을 권고하는 시스템을 구축한다.</li>
+<li><strong>안전 실증:</strong> 로봇 오작동 시 작업자를 보호하기 위한 'Safety Torque Off' 기능의 신뢰성을 실제 양산 라인에서 1만 시간 이상 검증한다.</li>
+</ul>
+</div>
+</section>
+<section id="semiconductor">
+<h2 id="section-4">3. AI 반도체 생태계: 엣지(Edge)에서의 극한 성능 검증</h2>
+<h3 id="section-4-1">3.1. 투자 매력도 및 전략적 방향성 (리벨리온, 딥엑스, 퓨리오사AI)</h3>
+<p>피지컬 AI의 핵심은 클라우드가 아닌 로봇 내부(On-Device)에서 데이터를 처리하는 것이다. 통신이 끊겨도 로봇은 멈추지 않아야 하기 때문이다. 따라서 전력 소모는 적으면서도 추론 성능은 뛰어난 NPU(Neural Processing Unit)의 필요성이 절대적이다. 리벨리온, 딥엑스, 퓨리오사AI 등 국내 AI 반도체 팹리스 기업들은 글로벌 시장 진출을 위해 '레퍼런스(적용 사례)'가 절실하다. 엔비디아의 GPU는 전력 소모가 크고 발열이 심해 배터리 기반 모바일 로봇에 부적합하다. 완주 실증단지는 이들 국산 칩이 실제 로봇에 탑재되어 진동, 발열, 습기 등 가혹한 물리적 환경을 견디며 성능을 발휘함을 증명하는 '인증기관' 역할을 할 수 있다.</p>
+<div class="task-box">
+<h4>[실천 과제 3-A] 'K-NPU 아웃도어 로보틱스 챌린지' 및 표준 인증 체계 개발</h4>
+<p><strong>[과제 개요]</strong> 실내 서버실이 아닌, 뙤약볕과 비바람이 치는 야외 로봇에서 국산 NPU의 내구성과 전성비(전력 대비 성능)를 검증하는 프로젝트이다.</p>
+<p><strong>[세부 실행 방안]</strong></p>
+<ul>
+<li><strong>다중 센서 퓨전 실증:</strong> 카메라, 라이다(LiDAR), 레이더 센서 데이터를 동시에 처리하는 '센서 퓨전(Sensor Fusion)' 알고리즘을 딥엑스의 DX-M1이나 리벨리온의 아톰 칩에서 구동한다. 특히 완주의 다양한 기상 조건(안개, 비) 하에서 센서 노이즈를 제거하고 객체를 인식하는 AI 모델의 정확도를 평가한다.</li>
+<li><strong>저전력 SLAM 최적화:</strong> 로봇이 자신의 위치를 파악하는 SLAM(Simultaneous Localization and Mapping) 알고리즘은 연산량이 많다. 이를 국산 NPU에 최적화(Quantization, Pruning)하여, GPU 대비 전력 소모를 40% 이상 절감하면서도 동일한 지도 작성 정밀도를 달성하는 것을 목표로 한다.</li>
+<li><strong>열 관리(Thermal Management) 솔루션:</strong> 밀폐된 로봇 섀시 내부에서 NPU의 발열을 제어하는 하드웨어 설계 기술을 공동 연구한다.</li>
+</ul>
+</div>
+<div class="task-box">
+<h4>[실천 과제 3-B] VLM(Vision-Language Model) 기반 적응형 로봇 제어기 개발</h4>
+<p><strong>[과제 개요]</strong> 기존 로봇은 정해진 명령만 수행했다. 퓨리오사AI 등의 고성능 칩을 활용하여, 로봇이 사람의 자연어를 이해하고 시각 정보와 결합하여 판단을 내리는 <strong>'시각-언어 모델(VLM)'</strong>을 엣지 디바이스에 구현한다.</p>
+<p><strong>[세부 실행 방안]</strong></p>
+<ul>
+<li><strong>자연어 명령 수행:</strong> 작업자가 "저기 파란색 파레트 옆에 있는 박스를 치워줘"라고 말하면, 로봇이 카메라로 파란 파레트를 찾고 그 옆의 박스를 인식하여 이동 경로를 생성하는 과정을 온디바이스 AI로 처리한다.</li>
+<li><strong>협력 파트너십:</strong> 현대차그룹이 협력 관계를 구축한 <a class="source-link" href="https://the-industry.co.kr/news/7448" target="_blank">딥엑스(DEEPX)</a>의 파이프라인을 활용하여, 완주 산단 내 물류 창고에서 비정형 물체(규격화되지 않은 화물)를 핸들링하는 로봇 팔에 이 칩을 탑재해 실증한다.</li>
+</ul>
+</div>
+</section>
+<section id="sk">
+<h2 id="section-5">4. SK그룹: 초연결(Connectivity)과 입체적 모빌리티(UAM)의 통합</h2>
+<h3 id="section-5-1">4.1. 투자 매력도 및 전략적 방향성</h3>
+<p>SK텔레콤은 'AI 컴퍼니'를 표방하며 UAM(도심항공교통)과 AI 로봇 물류 사업을 적극 추진하고 있다. 완주는 넓은 평야 지대와 낮은 인구 밀도로 UAM 비행 테스트에 최적의 조건을 제공한다. SK텔레콤이 주도하는 'K-UAM 드림팀'은 전북자치도와 협약을 맺고 UAM 상용화를 준비 중이다. 단순한 비행 테스트를 넘어, 지상의 로봇과 하늘의 UAM이 끊김 없이 연결되는 <strong>'입체적 물류망'</strong>을 구축하는 것이 핵심이다. 또한, 엔비디아와 협력하여 구축 중인 <a class="source-link" href="https://blogs.nvidia.co.kr/blog/sk-group-ai-factory/" target="_blank">AI 팩토리와 Omniverse 플랫폼</a>을 활용하여 완주 디지털 트윈의 고도화 및 로보틱스 시뮬레이션 가속화를 추진할 수 있다.</p>
+<div class="task-box">
+<h4>[실천 과제 4-A] UAM-지상 로봇 연계 '심리스(Seamless) 물류' 프로토콜 개발</h4>
+<p><strong>[과제 개요]</strong> UAM 기체가 버티포트(Vertiport)에 착륙하면, 대기하던 지상 자율주행 로봇이 화물을 인계받아 최종 목적지까지 배송하는 전 과정을 AI로 관제하는 통합 시스템을 구축한다.</p>
+<p><strong>[세부 실행 방안]</strong></p>
+<ul>
+<li><strong>이종 기기 간 핸드오버 기술:</strong> UAM의 비행 스케줄과 지상 로봇의 주행 경로를 동기화하는 '타임 스탬프(Time-stamp)' 기반의 핸드오버 프로토콜을 개발한다. SKT의 5G MEC(Mobile Edge Computing) 기술을 활용하여 지연 시간(Latency)을 10ms 이내로 줄여, 기체와 로봇의 물리적 도킹 정밀도를 높인다.</li>
+<li><strong>AI 기반 항공-지상 통합 관제:</strong> 완주군 상공의 기상 데이터와 지상의 교통 데이터를 실시간으로 분석하여, UAM이 결항될 경우 즉시 지상 로봇이나 트럭으로 물류를 우회시키는 '동적 경로 재설정(Dynamic Routing)' 알고리즘을 실증한다.</li>
+</ul>
+</div>
+<div class="task-box">
+<h4>[실천 과제 4-B] 이종(Heterogeneous) 로봇 통합 관제 표준 플랫폼 실증</h4>
+<p><strong>[과제 개요]</strong> 완주 실증단지에는 현대차의 물류 로봇, LG의 서빙 로봇, 방산 기업의 정찰 로봇 등 다양한 제조사의 로봇이 혼재하게 된다. 이들이 서로 충돌하지 않고 인프라(엘리베이터, 자동문)를 공유할 수 있는 '오픈 로밍(Open Roaming)' 플랫폼을 구축한다.</p>
+<p><strong>[세부 실행 방안]</strong></p>
+<ul>
+<li><strong>표준 API 적용:</strong> SKT와 인티그리트가 개발한 개방형 데이터 플랫폼 규격을 완주 실증단지 내 모든 참여 로봇에 적용한다.</li>
+<li><strong>공간 자원 할당 AI:</strong> 엘리베이터나 좁은 통로 등 병목 구간에 대한 사용 권한을 AI가 실시간으로 경매(Auction)하거나 배분하는 알고리즘을 테스트한다. 예를 들어, 긴급한 의약품을 운반하는 드론에게 통행 우선권을 부여하는 식이다.</li>
+</ul>
+</div>
+</section>
+<section id="lg">
+<h2 id="section-6">5. LG전자: 서비스 로봇의 실외 확장과 라스트마일 혁신</h2>
+<h3 id="section-6-1">5.1. 투자 매력도 및 전략적 방향성</h3>
+<p>LG전자는 '클로이(CLOi)' 로봇을 필두로 서비스 로봇 시장을 선도하며, <a class="source-link" href="https://www.lawissue.co.kr/view.php?ud=2026012217271614279817d053b9_12" target="_blank">'스마트 라이프 솔루션 기업'</a>으로의 전환을 가속화하고 있다. 실내 위주의 서비스에서 벗어나 아파트 단지, 캠퍼스 등 실외(Outdoor) 영역으로 서비스를 확장해야 하는 과제를 안고 있다. 지능형 로봇법 개정으로 실외 이동 로봇의 보도 통행이 허용되었으나, 여전히 복잡한 도심 환경에서의 안전성 입증은 난제이다. 완주의 '디지털 트윈 기반 행정 서비스 모델'과 결합하면, LG전자는 가상과 현실을 오가며 안전성을 극대화한 실외 배송 서비스를 설계할 수 있다.</p>
+<div class="task-box">
+<h4>[실천 과제 5-A] 도심형 실내외 연속 주행 배송 서비스 모델 실증</h4>
+<p><strong>[과제 개요]</strong> 완주 혁신도시 내 아파트 단지와 상가 밀집 지역을 대상으로, 로봇이 상가에서 물품을 수령하여 횡단보도를 건너고, 아파트 공동현관을 통과해 엘리베이터를 타고 현관 앞까지 배송하는 '도어 투 도어(Door-to-Door)' 서비스를 구현한다.</p>
+<p><strong>[세부 실행 방안]</strong></p>
+<ul>
+<li><strong>엘리베이터/신호등 연동 표준화:</strong> LG전자의 로봇 관제 서버와 완주군의 스마트시티 관제 센터를 연동하여, 로봇이 횡단보도 신호 정보를 5G로 미리 수신하고, 아파트 엘리베이터를 무선으로 호출하는 인터페이스를 실증한다.</li>
+<li><strong>안전성 평가 및 보험 모델 개발:</strong> 한국로봇산업진흥원의 '실외이동로봇 운행안전인증' 기준을 충족하기 위한 주행 테스트를 수행하고, 사고 발생 시의 책임 소재를 명확히 하기 위한 데이터 기록 장치(블랙박스)의 표준을 수립한다. 이를 바탕으로 로봇 특화 보험 상품 개발을 위한 기초 데이터를 확보한다.</li>
+</ul>
+</div>
+</section>
+<section id="ls">
+<h2 id="section-7">6. LS그룹: AI 시대를 뒷받침하는 차세대 에너지망 (마이크로그리드)</h2>
+<h3 id="section-7-1">6.1. 투자 매력도 및 전략적 방향성</h3>
+<p>로봇과 데이터센터, 전기차 충전소가 급증하는 피지컬 AI 단지는 막대한 전력을 소비한다. LS일렉트릭은 스마트그리드 기술과 수소 연료전지 발전 기술을 보유하고 있어, 완주의 에너지 인프라를 구축하는 핵심 파트너가 될 수 있다. 완주는 수소 생산지이므로, 외부 전력망에 의존하지 않고 자체적으로 전력을 생산하고 소비하는 '에너지 자립형 마이크로그리드' 구현이 가능하다. LS일렉트릭은 이를 통해 분산에너지 활성화 특별법에 대응하는 비즈니스 모델을 창출할 수 있다.</p>
+<div class="task-box">
+<h4>[실천 과제 6-A] 수소 연료전지 기반 가상발전소(VPP) 및 AI 전력 관리</h4>
+<p><strong>[과제 개요]</strong> 완주 수소산단 내에 수소 연료전지 발전소를 구축하고, 태양광 발전 및 ESS(에너지저장장치)와 연동하여 안정적인 전력을 공급하는 <strong>가상발전소(VPP)</strong>를 운영한다.</p>
+<p><strong>[세부 실행 방안]</strong></p>
+<ul>
+<li><strong>부생수소 활용 발전:</strong> 완주 산단 화학 공정에서 발생하는 부생수소나 개질 수소를 연료로 사용하는 메가와트(MW)급 연료전지 발전소를 건설한다.</li>
+<li><strong>AI 기반 전력 수요 반응(DR):</strong> 피지컬 AI 데이터센터의 연산 부하가 급증하거나 다수의 전기/수소 트럭이 동시에 충전을 시도할 때, AI가 이를 예측하여 연료전지 발전량을 조절하거나 ESS의 방전을 지시하는 지능형 전력망 관리 시스템(EMS)을 실증한다. 이는 <a class="source-link" href="https://www.lsholdings.com/ko/media/news/42416b68564366424f7962702f436c354d322b6c572b374d77584d5955566475" target="_blank">네이버클라우드와의 협력</a>을 통해 고도화할 수 있다.</li>
+</ul>
+</div>
+</section>
+<section id="defense">
+<h2 id="section-8">7. 방위산업 분야: 미래 전장을 위한 자율 기동과 기술 자립</h2>
+<h3 id="section-8-1">7.1. 투자 매력도 및 전략적 방향성 (한화, LIG, 현대로템)</h3>
+<p>전북은 2026년부터 '방산혁신클러스터' 조성을 추진 중이며, 탄소 소재를 활용한 경량화와 무인화에 집중하고 있다. 완주의 산악 지형과 험지는 국방 로봇(UGV)의 야전 성능을 테스트하기에 완벽한 환경이다. 특히, 주요 무기체계에 사용되는 반도체의 98% 이상을 수입에 의존하는 (<a class="source-link" href="https://www.donga.com/news/Politics/article/all/20241119/130452869/2" target="_blank">출처: 동아일보</a>) 현실에서, 완주 클러스터는 국방용 AI 반도체와 피지컬 AI 기술의 국산화를 위한 핵심 기지가 될 수 있다.</p>
+<div class="task-box">
+<h4>[실천 과제 7-A] 야지(Off-Road) 자율주행 및 유무인 복합전투(MUM-T) 실증</h4>
+<p><strong>[과제 개요]</strong> 포장된 도로가 아닌 진흙, 자갈, 숲길 등 비정형 환경에서 자율주행 차량이 기동하는 기술을 개발한다.</p>
+<p><strong>[세부 실행 방안]</strong></p>
+<ul>
+<li><strong>의미론적 지형 분석(Semantic Terrain Analysis):</strong> 피지컬 AI를 활용하여 카메라 영상만으로 눈앞의 지형이 '단단한 땅'인지 '빠지는 늪'인지, '덤불'인지 '바위'인지를 실시간으로 분류하고 주행 가능 영역을 판단하는 AI 모델을 학습시킨다.</li>
+<li><strong>통신 단절 상황 극복:</strong> 전장 상황을 가정하여 GPS나 통신이 차단된 상태에서도 관성 항법과 라이다 SLAM만으로 목적지까지 복귀하는 기술을 실증한다. 이는 리벨리온 등의 국산 NPU를 활용한 온디바이스 처리가 필수적이다.</li>
+</ul>
+</div>
+<div class="task-box">
+<h4>[실천 과제 7-B] 탄소 복합재 적용 경량 수소 드론 개발</h4>
+<p><strong>[과제 개요]</strong> 완주의 수소 기술과 전주의 탄소 소재 기술을 결합하여, 장시간 체공이 가능한 정찰용 수소 드론을 개발한다.</p>
+<p><strong>[세부 실행 방안]</strong></p>
+<ul>
+<li><strong>탄소 섬유 수소 탱크:</strong> 고압의 수소를 저장하면서도 무게를 최소화하기 위해, KCARBON(한국탄소산업진흥원)의 인프라를 활용하여 초경량 탄소 섬유 복합재 수소 탱크를 제작하고 드론에 탑재한다.</li>
+<li><strong>구조 건전성 모니터링:</strong> 드론 기체에 광섬유 센서를 매립하여, 비행 중 발생하는 미세한 균열이나 변형을 AI가 실시간으로 감지하는 '자가 진단형 기체'를 개발한다.</li>
+</ul>
+</div>
+</section>
+<section id="conclusion">
+<h2 id="section-9">8. 종합 제언 및 결론: '완주 이니셔티브'의 성공을 위한 로드맵</h2>
+<p>완주 피지컬 AI 실증 사업은 단순한 기술 검증을 넘어, <strong>'에너지(수소) - 반도체(AI) - 모빌리티(로봇)'</strong>라는 미래 산업의 3대 축이 유기적으로 결합하는 거대한 실험장이다.</p>
+<h3 id="section-9-1">8.1. 기업 간 융합 시너지 창출 전략</h3>
+<ul>
+<li><strong>현대차-SKT-LS 연합:</strong> 현대차의 수소 트럭이, SKT의 UAM 관제 시스템 하에 움직이며, LS가 관리하는 수소 충전소에서 에너지를 공급받는 <strong>'Total Value Chain'</strong>을 완주 산단 내에 구현해야 한다.</li>
+<li><strong>대기업-팹리스 상생:</strong> 현대차와 LG전자의 로봇에 리벨리온과 딥엑스의 국산 AI 반도체를 의무적으로 탑재하는 시범 사업(PoC)을 추진하여, 국산 칩의 레퍼런스를 확보하고 기술 자립 생태계를 구축해야 한다.</li>
+</ul>
+<h3 id="section-9-2">8.2. 정책적 지원 방향</h3>
+<ul>
+<li><strong>데이터 자산화:</strong> 실증 과정에서 수집되는 방대한 데이터(로봇 주행 영상, 센서 데이터)를 국가 차원의 'AI 학습용 공공 데이터셋'으로 구축하여, 스타트업과 연구소에 개방해야 한다.</li>
+<li><strong>표준 제정:</strong> 완주에서 검증된 로봇 충전 규격, UAM-로봇 통신 프로토콜 등을 국가 표준(KS) 및 국제 표준(ISO)으로 제안하여 글로벌 주도권을 확보해야 한다.</li>
+</ul>
+<div class="info-box">
+<p><strong>결론:</strong> 완주는 대한민국 피지컬 AI 산업의 <strong>'심장(Energy)'</strong>이자 <strong>'두뇌(Intelligence)'</strong>, 그리고 <strong>'근육(Robotics)'</strong>이 완성되는 곳이 될 것이다. 기업들에게 완주는 선택이 아닌, 미래 생존을 위해 반드시 참여해야 하는 전략적 요충지이며, 이곳에서의 성공적인 실증은 곧 글로벌 시장으로의 직행 티켓이 될 것이다.</p>
+</div>
+</section>
+</div>
+</body>
+</html>
